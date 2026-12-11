@@ -1,0 +1,190 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function isWorkspaceDoc(data) {
+      return data.workspaceId is string && data.workspaceId == 'system-four-main';
+    }
+
+    function isValidWorker(data) {
+      return isWorkspaceDoc(data)
+        && data.keys().hasAll([
+          'workspaceId', 'id', 'name', 'photo', 'machineName',
+          'machineKind', 'personalInfo', 'residencyExpiry', 'documents', 'archived'
+        ])
+        && data.keys().hasOnly([
+          'workspaceId', 'id', 'name', 'photo', 'country', 'characterStyle',
+          'job', 'salary', 'machineName', 'machineKind', 'personalInfo',
+          'residencyExpiry', 'documents', 'archived', 'archivedAt'
+        ])
+        && isValidId(data.id)
+        && data.name is string && data.name.size() >= 1 && data.name.size() <= 120
+        && data.photo is string && data.photo.size() <= 180000
+        && data.machineName is string && data.machineName.size() >= 1 && data.machineName.size() <= 120
+        && data.machineKind in ['welder', 'cutter', 'painter', 'bender', 'press']
+        && (!('country' in data) || (data.country is string && data.country.size() <= 32))
+        && (!('characterStyle' in data) || data.characterStyle in ['face', 'helmet', 'cap'])
+        && (!('job' in data) || (data.job is string && data.job.size() <= 120))
+        && (!('salary' in data) || (data.salary is number && data.salary >= 0 && data.salary <= 1000000))
+        && data.personalInfo is map
+        && data.residencyExpiry is string && data.residencyExpiry.size() <= 32
+        && data.documents is list && data.documents.size() <= 30
+        && data.archived is bool
+        && (!('archivedAt' in data) || data.archivedAt == null || (data.archivedAt is string && data.archivedAt.size() <= 64));
+    }
+
+    function isValidOvenModel(data) {
+      return isWorkspaceDoc(data)
+        && data.keys().hasAll([
+          'workspaceId', 'id', 'categoryId', 'name', 'description',
+          'photo', 'dimensions', 'pieces', 'assemblyOrder'
+        ])
+        && data.keys().hasOnly([
+          'workspaceId', 'id', 'categoryId', 'name', 'description',
+          'photo', 'unitPrice', 'skipStockPrice', 'dimensions',
+          'pieces', 'recipe', 'assemblyOrder'
+        ])
+        && isValidId(data.id)
+        && data.categoryId is string && data.categoryId.size() >= 1 && data.categoryId.size() <= 64
+        && data.name is string && data.name.size() >= 1 && data.name.size() <= 120
+        && data.description is string && data.description.size() <= 500
+        && data.photo is string && data.photo.size() <= 180000
+        && (!('unitPrice' in data) || data.unitPrice == null || (data.unitPrice is number && data.unitPrice >= 0 && data.unitPrice <= 10000000))
+        && (!('skipStockPrice' in data) || data.skipStockPrice is bool)
+        && data.dimensions is map
+        && data.pieces is list && data.pieces.size() <= 100
+        && (!('recipe' in data) || (data.recipe is list && data.recipe.size() <= 100))
+        && data.assemblyOrder is list && data.assemblyOrder.size() <= 50;
+    }
+
+    function isValidStockMaterial(data) {
+      return isWorkspaceDoc(data)
+        && data.keys().hasAll([
+          'workspaceId', 'id', 'name', 'photo', 'line1', 'line2', 'line3',
+          'quantity', 'unitPrice', 'barLengthCm', 'lowThreshold'
+        ])
+        && data.keys().hasOnly([
+          'workspaceId', 'id', 'name', 'photo', 'line1', 'line2', 'line3',
+          'quantity', 'unitPrice', 'barLengthCm', 'lowThreshold'
+        ])
+        && isValidId(data.id)
+        && data.name is string && data.name.size() >= 1 && data.name.size() <= 160
+        && data.photo is string && data.photo.size() <= 180000
+        && data.line1 is string && data.line1.size() <= 200
+        && data.line2 is string && data.line2.size() <= 200
+        && data.line3 is string && data.line3.size() <= 200
+        && data.quantity is number && data.quantity >= 0 && data.quantity <= 10000000
+        && data.unitPrice is number && data.unitPrice >= 0 && data.unitPrice <= 10000000
+        && data.barLengthCm is number && data.barLengthCm >= 0 && data.barLengthCm <= 5000
+        && data.lowThreshold is number && data.lowThreshold >= 0 && data.lowThreshold <= 1000000;
+    }
+
+    function isValidPointage(data) {
+      return isWorkspaceDoc(data)
+        && data.keys().hasAll(['workspaceId', 'workerId', 'date', 'status', 'hours'])
+        && data.keys().hasOnly(['workspaceId', 'workerId', 'date', 'status', 'hours'])
+        && isValidId(data.workerId)
+        && data.date is string && data.date.size() >= 8 && data.date.size() <= 20
+        && data.status in ['present', 'absent']
+        && data.hours is number && data.hours >= 0 && data.hours <= 24;
+    }
+
+    function isValidSharedNote(data) {
+      return isWorkspaceDoc(data)
+        && data.keys().hasAll([
+          'workspaceId', 'id', 'authorRole', 'authorName',
+          'content', 'createdAtMs', 'createdAtLabel', 'readBy'
+        ])
+        && data.keys().hasOnly([
+          'workspaceId', 'id', 'authorRole', 'authorName',
+          'content', 'createdAtMs', 'createdAtLabel', 'readBy'
+        ])
+        && isValidId(data.id)
+        && data.authorRole in ['director', 'manager', 'developer']
+        && data.authorName is string && data.authorName.size() >= 1 && data.authorName.size() <= 120
+        && data.content is string && data.content.size() >= 1 && data.content.size() <= 4000
+        && data.createdAtMs is number && data.createdAtMs >= 0
+        && data.createdAtLabel is string && data.createdAtLabel.size() <= 64
+        && data.readBy is list && data.readBy.size() <= 10;
+    }
+
+    function isValidMeta(data) {
+      return isWorkspaceDoc(data)
+        && data.keys().hasAll([
+          'workspaceId', 'profiles', 'accountsStopped', 'secretVaultName',
+          'modelCategories', 'compteCategories', 'compteItems', 'dossierItems', 'totalFoursBuilt'
+        ])
+        && data.keys().hasOnly([
+          'workspaceId', 'appName', 'profiles', 'accountsStopped', 'secretVaultName',
+          'modelCategories', 'compteCategories', 'compteItems', 'dossierItems', 'totalFoursBuilt', 'seeded'
+        ])
+        && (!('appName' in data) || (data.appName is string && data.appName.size() <= 120))
+        && data.profiles is map
+        && data.accountsStopped is bool
+        && data.secretVaultName is string && data.secretVaultName.size() <= 120
+        && data.modelCategories is list && data.modelCategories.size() <= 100
+        && data.compteCategories is list && data.compteCategories.size() <= 100
+        && data.compteItems is list && data.compteItems.size() <= 200
+        && data.dossierItems is list && data.dossierItems.size() <= 200
+        && data.totalFoursBuilt is number && data.totalFoursBuilt >= 0 && data.totalFoursBuilt <= 100000000
+        && (!('seeded' in data) || data.seeded is bool);
+    }
+
+    match /test/{docId} {
+      allow get: if docId == 'connection';
+    }
+
+    match /workers/{workerId} {
+      allow get: if isValidId(workerId);
+      allow list: if isWorkspaceDoc(resource.data);
+      allow create, update: if isValidId(workerId) && isValidWorker(incoming());
+      allow delete: if isValidId(workerId);
+    }
+
+    match /models/{modelId} {
+      allow get: if isValidId(modelId);
+      allow list: if isWorkspaceDoc(resource.data);
+      allow create, update: if isValidId(modelId) && isValidOvenModel(incoming());
+      allow delete: if isValidId(modelId);
+    }
+
+    match /stock/{materialId} {
+      allow get: if isValidId(materialId);
+      allow list: if isWorkspaceDoc(resource.data);
+      allow create, update: if isValidId(materialId) && isValidStockMaterial(incoming());
+      allow delete: if isValidId(materialId);
+    }
+
+    match /pointage/{recordId} {
+      allow get: if isValidId(recordId);
+      allow list: if isWorkspaceDoc(resource.data);
+      allow create, update: if isValidId(recordId) && isValidPointage(incoming());
+      allow delete: if isValidId(recordId);
+    }
+
+    match /notes/{noteId} {
+      allow get: if isValidId(noteId);
+      allow list: if isWorkspaceDoc(resource.data);
+      allow create, update: if isValidId(noteId) && isValidSharedNote(incoming());
+      allow delete: if isValidId(noteId);
+    }
+
+    match /meta/{metaId} {
+      allow get: if metaId == 'shared';
+      allow create, update: if metaId == 'shared' && isValidMeta(incoming());
+    }
+  }
+}

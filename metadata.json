@@ -1,0 +1,6 @@
+{
+  "name": "System Four - 150 Four",
+  "description": "تطبيق إدارة مصنع تصنيع الأفران المعدنية في المغرب: المخزون، الموديلات، وحساب التقطيع والصباغة.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

@@ -1,0 +1,140 @@
+{
+  "entities": {
+    "Worker": {
+      "title": "Worker",
+      "description": "Workshop worker profile, machine assignment, country, character style, salary, residency status, and documents.",
+      "type": "object",
+      "properties": {
+        "workspaceId": { "type": "string", "minLength": 1, "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "photo": { "type": "string", "maxLength": 180000 },
+        "country": { "type": "string", "maxLength": 32 },
+        "characterStyle": { "type": "string", "enum": ["face", "helmet", "cap"] },
+        "job": { "type": "string", "maxLength": 120 },
+        "salary": { "type": "number" },
+        "machineName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "machineKind": { "type": "string", "enum": ["welder", "cutter", "painter", "bender", "press"] },
+        "personalInfo": { "type": "object" },
+        "residencyExpiry": { "type": "string", "maxLength": 32 },
+        "documents": { "type": "array" },
+        "archived": { "type": "boolean" },
+        "archivedAt": { "type": "string", "maxLength": 64 }
+      },
+      "required": ["workspaceId", "id", "name", "photo", "machineName", "machineKind", "personalInfo", "residencyExpiry", "documents", "archived"]
+    },
+    "OvenModel": {
+      "title": "OvenModel",
+      "description": "Dynamic oven/equipment module with dimensions, pieces, cutting methods, and optional recipe.",
+      "type": "object",
+      "properties": {
+        "workspaceId": { "type": "string", "minLength": 1, "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "categoryId": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "name": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "description": { "type": "string", "maxLength": 500 },
+        "photo": { "type": "string", "maxLength": 180000 },
+        "unitPrice": { "type": "number" },
+        "skipStockPrice": { "type": "boolean" },
+        "dimensions": { "type": "object" },
+        "pieces": { "type": "array" },
+        "recipe": { "type": "array" },
+        "assemblyOrder": { "type": "array" }
+      },
+      "required": ["workspaceId", "id", "categoryId", "name", "description", "photo", "dimensions", "pieces", "assemblyOrder"]
+    },
+    "StockMaterial": {
+      "title": "StockMaterial",
+      "description": "Raw material in warehouse stock with quantity, unit price, bar length, and low stock threshold.",
+      "type": "object",
+      "properties": {
+        "workspaceId": { "type": "string", "minLength": 1, "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "photo": { "type": "string", "maxLength": 180000 },
+        "line1": { "type": "string", "maxLength": 200 },
+        "line2": { "type": "string", "maxLength": 200 },
+        "line3": { "type": "string", "maxLength": 200 },
+        "quantity": { "type": "number" },
+        "unitPrice": { "type": "number" },
+        "barLengthCm": { "type": "number" },
+        "lowThreshold": { "type": "number" }
+      },
+      "required": ["workspaceId", "id", "name", "photo", "line1", "line2", "line3", "quantity", "unitPrice", "barLengthCm", "lowThreshold"]
+    },
+    "WorkerPointage": {
+      "title": "WorkerPointage",
+      "description": "Daily worker attendance and hours worked record.",
+      "type": "object",
+      "properties": {
+        "workspaceId": { "type": "string", "minLength": 1, "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "workerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "date": { "type": "string", "minLength": 8, "maxLength": 20 },
+        "status": { "type": "string", "enum": ["present", "absent"] },
+        "hours": { "type": "number" }
+      },
+      "required": ["workspaceId", "workerId", "date", "status", "hours"]
+    },
+    "SharedNote": {
+      "title": "SharedNote",
+      "description": "Shared workshop notification/order note across roles.",
+      "type": "object",
+      "properties": {
+        "workspaceId": { "type": "string", "minLength": 1, "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "authorRole": { "type": "string", "enum": ["director", "manager", "developer"] },
+        "authorName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "content": { "type": "string", "minLength": 1, "maxLength": 4000 },
+        "createdAtMs": { "type": "number" },
+        "createdAtLabel": { "type": "string", "maxLength": 64 },
+        "readBy": { "type": "array" }
+      },
+      "required": ["workspaceId", "id", "authorRole", "authorName", "content", "createdAtMs", "createdAtLabel", "readBy"]
+    },
+    "FactoryMeta": {
+      "title": "FactoryMeta",
+      "description": "Workspace configuration, categories, profiles, and counters.",
+      "type": "object",
+      "properties": {
+        "workspaceId": { "type": "string", "minLength": 1, "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "appName": { "type": "string", "maxLength": 120 },
+        "profiles": { "type": "object" },
+        "accountsStopped": { "type": "boolean" },
+        "secretVaultName": { "type": "string", "maxLength": 120 },
+        "modelCategories": { "type": "array" },
+        "compteCategories": { "type": "array" },
+        "compteItems": { "type": "array" },
+        "dossierItems": { "type": "array" },
+        "totalFoursBuilt": { "type": "number" },
+        "seeded": { "type": "boolean" }
+      },
+      "required": ["workspaceId", "profiles", "accountsStopped", "secretVaultName", "modelCategories", "compteCategories", "compteItems", "dossierItems", "totalFoursBuilt"]
+    }
+  },
+  "firestore": {
+    "/workers/{workerId}": {
+      "schema": { "$ref": "#/entities/Worker" },
+      "description": "Shared workshop workers synced in real time across Gérant, Admin, and Directeur."
+    },
+    "/models/{modelId}": {
+      "schema": { "$ref": "#/entities/OvenModel" },
+      "description": "Shared oven modules, dimensions, pieces, and editable cutting methods."
+    },
+    "/stock/{materialId}": {
+      "schema": { "$ref": "#/entities/StockMaterial" },
+      "description": "Shared raw materials stock inventory."
+    },
+    "/pointage/{recordId}": {
+      "schema": { "$ref": "#/entities/WorkerPointage" },
+      "description": "Shared daily attendance records."
+    },
+    "/notes/{noteId}": {
+      "schema": { "$ref": "#/entities/SharedNote" },
+      "description": "Shared notes and order logs."
+    },
+    "/meta/{metaId}": {
+      "schema": { "$ref": "#/entities/FactoryMeta" },
+      "description": "Workspace configuration, categories, and counters."
+    }
+  }
+}

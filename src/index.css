@@ -1,0 +1,753 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@layer base {
+  :root {
+    --font-sans: 'Cairo', 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+    --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+    --neu-bg: #E0E5EC;
+    --neu-shadow-dark: #B8BCC4;
+    --neu-shadow-light: #FFFFFF;
+    --crimson-accent: #dc2626;
+  }
+
+  html,
+  body,
+  #root {
+    height: 100%;
+    font-family: var(--font-sans);
+    background-color: #E0E5EC;
+    color: #1E293B;
+    -webkit-tap-highlight-color: transparent;
+  }
+}
+
+.smooth-scroll {
+  -webkit-overflow-scrolling: touch;
+  scroll-behavior: smooth;
+  overscroll-behavior: contain;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* =========================================================
+   NEUMORPHISM DESIGN TOKENS & SURFACES
+   ========================================================= */
+.neu-card {
+  background: #E0E5EC !important;
+  border: none !important;
+  border-radius: 20px !important;
+  box-shadow: 8px 8px 16px #B8BCC4, -8px -8px 16px #FFFFFF !important;
+  color: #1E293B;
+}
+
+.neu-btn {
+  background: #E0E5EC !important;
+  border: none !important;
+  border-radius: 20px !important;
+  box-shadow: 8px 8px 16px #B8BCC4, -8px -8px 16px #FFFFFF !important;
+  color: #1E293B;
+  transition: box-shadow 180ms ease, transform 150ms ease, color 150ms ease;
+}
+
+.neu-btn:active,
+.neu-pressed {
+  background: #E0E5EC !important;
+  border: none !important;
+  box-shadow: inset 4px 4px 8px #B8BCC4, inset -4px -4px 8px #FFFFFF !important;
+}
+
+.neu-btn-round {
+  background: #E0E5EC !important;
+  border: none !important;
+  border-radius: 50% !important;
+  box-shadow: 8px 8px 16px #B8BCC4, -8px -8px 16px #FFFFFF !important;
+  transition: box-shadow 180ms ease, transform 150ms ease;
+}
+
+.neu-btn-round:active {
+  box-shadow: inset 4px 4px 8px #B8BCC4, inset -4px -4px 8px #FFFFFF !important;
+}
+
+.neu-inset {
+  background: #E0E5EC !important;
+  border: none !important;
+  border-radius: 20px;
+  box-shadow: inset 4px 4px 8px #B8BCC4, inset -4px -4px 8px #FFFFFF !important;
+  color: #1E293B !important;
+}
+
+/* 1. Main background: Solid Neumorphism #E0E5EC */
+.glass-workspace-bg {
+  background: #E0E5EC !important;
+  background-image: none !important;
+  color: #1E293B;
+}
+
+/* 2. Header / Title */
+.style-thermal-title {
+  background-image: linear-gradient(110deg, #b91c1c 0%, #dc2626 55%, #ea580c 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent !important;
+  filter: none;
+}
+
+.style-thermal-header {
+  background: #E0E5EC !important;
+  background-image: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  border: none !important;
+  box-shadow: 8px 8px 16px #B8BCC4, -8px -8px 16px #FFFFFF !important;
+  color: #1E293B;
+}
+
+/* 3. Photo / Model cards: Neumorphic outer elevation */
+.style-impressionist-card {
+  position: relative;
+  overflow: hidden;
+  background: #E0E5EC !important;
+  border: none !important;
+  border-radius: 20px !important;
+  box-shadow: 8px 8px 16px #B8BCC4, -8px -8px 16px #FFFFFF !important;
+}
+
+.style-impressionist-card img {
+  filter: none;
+}
+
+.style-impressionist-card::after {
+  display: none !important;
+}
+
+/* 4. Calculator input box: Inset Neumorphic field */
+.style-fluted-input {
+  background: #E0E5EC !important;
+  background-image: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  border: none !important;
+  border-radius: 20px;
+  color: #1E293B !important;
+  box-shadow: inset 4px 4px 8px #B8BCC4, inset -4px -4px 8px #FFFFFF !important;
+}
+
+/* 5. Results box */
+.style-ascii-box {
+  position: relative;
+}
+
+.style-ascii-box::before,
+.style-ascii-box::after {
+  display: none !important;
+}
+
+/* 6. Stock / Chat box */
+.style-water-caustics {
+  position: relative;
+  background: #E0E5EC !important;
+  background-image: none !important;
+  border: none !important;
+  border-radius: 20px;
+  box-shadow: 8px 8px 16px #B8BCC4, -8px -8px 16px #FFFFFF !important;
+}
+
+/* 7. Price display */
+.style-grainy-orange {
+  background: #E0E5EC !important;
+  background-image: none !important;
+  border: none !important;
+  border-radius: 20px !important;
+  color: #dc2626 !important;
+  box-shadow: inset 4px 4px 8px #B8BCC4, inset -4px -4px 8px #FFFFFF !important;
+}
+
+/* 8. Buttons */
+.style-halftone-btn {
+  background: #E0E5EC !important;
+  background-image: none !important;
+  border: none !important;
+  border-radius: 20px;
+  box-shadow: 8px 8px 16px #B8BCC4, -8px -8px 16px #FFFFFF !important;
+}
+
+/* 9. Surface container */
+.style-felt-surface {
+  background: #E0E5EC !important;
+  background-image: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  border: none !important;
+  border-radius: 20px;
+  box-shadow: 8px 8px 16px #B8BCC4, -8px -8px 16px #FFFFFF !important;
+  color: #1E293B;
+}
+
+/* 10. History / Stock list */
+.style-dot-matrix {
+  background: transparent !important;
+  background-image: none !important;
+}
+
+/* 11. Loading screen */
+.style-cloudy-sky {
+  background: #E0E5EC !important;
+  background-image: none !important;
+  color: #1E293B;
+}
+
+/* 12. Error / Warning */
+.style-dithered-alert {
+  background: #E0E5EC !important;
+  background-image: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  border: none !important;
+  border-radius: 20px;
+  box-shadow: inset 4px 4px 8px #B8BCC4, inset -4px -4px 8px #FFFFFF !important;
+  color: #dc2626 !important;
+}
+
+/* 13. Cards */
+.style-paper-card,
+.glass-card {
+  background: #E0E5EC !important;
+  background-image: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  border: none !important;
+  border-radius: 20px;
+  box-shadow: 8px 8px 16px #B8BCC4, -8px -8px 16px #FFFFFF !important;
+  color: #1E293B;
+}
+
+/* 14. Images */
+.style-lens-img {
+  transform: none;
+  filter: none;
+  box-shadow: none;
+}
+
+/* 15. Noise overlay disabled for pure clean Neumorphism */
+.style-noise-overlay {
+  display: none !important;
+}
+
+/* 16. Icons container */
+.style-pixel-icon {
+  background: #E0E5EC !important;
+  background-image: none !important;
+  border: none !important;
+  border-radius: 20px !important;
+  box-shadow: 8px 8px 16px #B8BCC4, -8px -8px 16px #FFFFFF !important;
+}
+
+/* 17. Empty state */
+.style-empty-monochrome {
+  filter: none;
+}
+
+/* 18. Divider lines: soft engraved neumorphic seam (no hard border) */
+.style-topo-divider {
+  border-top: none !important;
+  position: relative;
+  padding-top: 1.25rem;
+}
+
+.style-topo-divider::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  border-radius: 9999px;
+  opacity: 1;
+  pointer-events: none;
+  background: #E0E5EC;
+  background-image: none;
+  box-shadow: inset 1px 1px 2px #B8BCC4, inset -1px -1px 2px #FFFFFF;
+}
+
+/* 19. Photos: Ambient backdrop */
+.style-blurred-photo-frame {
+  position: relative;
+  overflow: hidden;
+  background: #E0E5EC;
+  border: none !important;
+  border-radius: 20px;
+  box-shadow: inset 4px 4px 8px #B8BCC4, inset -4px -4px 8px #FFFFFF;
+}
+
+.style-blurred-photo-bg {
+  opacity: 0.22;
+  filter: blur(22px);
+  pointer-events: none;
+}
+
+/* 20. Progress bar / Ruler track: Inset Neumorphic channel */
+.style-stippled-bar-track {
+  background: #E0E5EC !important;
+  background-image: none !important;
+  border: none !important;
+  box-shadow: inset 4px 4px 8px #B8BCC4, inset -4px -4px 8px #FFFFFF !important;
+}
+
+.style-stippled-bar-fill {
+  background-image: linear-gradient(90deg, #3b82f6 0%, #f97316 55%, #dc2626 100%);
+}
+
+/* 21. Badge */
+.style-iridescent-3d {
+  background: #E0E5EC !important;
+  background-image: none !important;
+  color: #dc2626 !important;
+  border: none !important;
+  border-radius: 20px !important;
+  box-shadow: 8px 8px 16px #B8BCC4, -8px -8px 16px #FFFFFF !important;
+}
+
+/* 22. Footer */
+.style-grass-footer {
+  background: #E0E5EC !important;
+  background-image: none !important;
+  border: none !important;
+  box-shadow: 8px 8px 16px #B8BCC4, -8px -8px 16px #FFFFFF !important;
+}
+
+/* Sidebar */
+.glass-sidebar {
+  background: #E0E5EC !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  border-radius: 20px !important;
+  border: none !important;
+  box-shadow: 8px 8px 16px #B8BCC4, -8px -8px 16px #FFFFFF !important;
+  color: #1E293B;
+}
+
+/* Top Navbar */
+.glass-navbar {
+  background: #E0E5EC !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  border: none !important;
+  border-radius: 20px !important;
+  box-shadow: 8px 8px 16px #B8BCC4, -8px -8px 16px #FFFFFF !important;
+  color: #1E293B;
+}
+
+/* Panels */
+.glass-panel {
+  background: #E0E5EC !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  border: none !important;
+  border-radius: 20px !important;
+  box-shadow: 8px 8px 16px #B8BCC4, -8px -8px 16px #FFFFFF !important;
+  color: #1E293B;
+}
+
+.glass-card-dark {
+  background: #E0E5EC !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  border: none !important;
+  border-radius: 20px;
+  box-shadow: inset 4px 4px 8px #B8BCC4, inset -4px -4px 8px #FFFFFF !important;
+  color: #1E293B;
+}
+
+.glass-btn {
+  background: #E0E5EC !important;
+  background-image: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  border: none !important;
+  border-radius: 20px;
+  color: #1E293B;
+  box-shadow: 8px 8px 16px #B8BCC4, -8px -8px 16px #FFFFFF !important;
+  transition: box-shadow 180ms ease, transform 150ms ease, color 150ms ease;
+}
+
+.glass-btn:hover {
+  color: #dc2626;
+}
+
+.glass-btn:active {
+  box-shadow: inset 4px 4px 8px #B8BCC4, inset -4px -4px 8px #FFFFFF !important;
+  transform: scale(0.98);
+}
+
+.glass-btn-red {
+  background: #E0E5EC !important;
+  background-image: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  border: none !important;
+  border-radius: 20px;
+  color: #dc2626 !important;
+  box-shadow: 8px 8px 16px #B8BCC4, -8px -8px 16px #FFFFFF !important;
+  transition: box-shadow 180ms ease, transform 150ms ease, color 150ms ease;
+}
+
+.glass-btn-red:hover {
+  color: #b91c1c !important;
+}
+
+.glass-btn-red:active {
+  box-shadow: inset 4px 4px 8px #B8BCC4, inset -4px -4px 8px #FFFFFF !important;
+  transform: scale(0.98);
+}
+
+.glass-input {
+  background: #E0E5EC !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  border: none !important;
+  border-radius: 20px;
+  color: #1E293B !important;
+  box-shadow: inset 4px 4px 8px #B8BCC4, inset -4px -4px 8px #FFFFFF !important;
+}
+
+.glass-input::placeholder {
+  color: #64748B;
+}
+
+.glass-input:focus {
+  outline: none;
+  box-shadow: inset 4px 4px 8px #B8BCC4, inset -4px -4px 8px #FFFFFF !important;
+}
+
+.style-fluted-input::placeholder {
+  color: #64748B;
+}
+
+/* Legacy class names harmonized to Neumorphism */
+.win95-panel {
+  background: #E0E5EC !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  border: none !important;
+  border-radius: 20px !important;
+  box-shadow: 8px 8px 16px #B8BCC4, -8px -8px 16px #FFFFFF !important;
+  color: #1E293B;
+}
+
+.win95-btn {
+  background: #E0E5EC !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  border: none !important;
+  border-radius: 20px !important;
+  color: #1E293B;
+  box-shadow: 8px 8px 16px #B8BCC4, -8px -8px 16px #FFFFFF !important;
+  transition: box-shadow 180ms ease, transform 150ms ease;
+}
+
+.win95-btn:active {
+  box-shadow: inset 4px 4px 8px #B8BCC4, inset -4px -4px 8px #FFFFFF !important;
+}
+
+.win95-inset {
+  background: #E0E5EC !important;
+  border: none !important;
+  border-radius: 20px;
+  box-shadow: inset 4px 4px 8px #B8BCC4, inset -4px -4px 8px #FFFFFF !important;
+  color: #1E293B;
+}
+
+@keyframes fadeSlideUp {
+  0% {
+    opacity: 0;
+    transform: translateY(12px) scale(0.97);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes lockShake {
+  0%, 100% {
+    transform: translateX(0);
+  }
+  20% {
+    transform: translateX(-8px);
+  }
+  40% {
+    transform: translateX(8px);
+  }
+  60% {
+    transform: translateX(-6px);
+  }
+  80% {
+    transform: translateX(6px);
+  }
+}
+
+.animate-fade-slide-up {
+  animation: fadeSlideUp 260ms ease-out forwards;
+}
+
+.animate-lock-shake {
+  animation: lockShake 320ms ease-out;
+}
+
+.perspective-800 {
+  perspective: 800px;
+}
+
+.preserve-3d {
+  transform-style: preserve-3d;
+}
+
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(100, 116, 139, 0.35);
+  border-radius: 9999px;
+}
+
+/* =========================================================
+   DARK MODE NEUMORPHISM (#121212 BG / #1E1E1E CARDS)
+   ========================================================= */
+html.dark {
+  --neu-bg: #121212;
+  --neu-shadow-dark: #0A0A0A;
+  --neu-shadow-light: #2A2A2A;
+}
+
+html.dark,
+html.dark body,
+html.dark #root {
+  background-color: #121212 !important;
+  color: #F8FAFC;
+}
+
+html.dark .glass-workspace-bg,
+html.dark .style-cloudy-sky {
+  background: #121212 !important;
+  color: #F8FAFC;
+}
+
+html.dark .neu-card,
+html.dark .neu-btn,
+html.dark .neu-btn-round,
+html.dark .style-thermal-header,
+html.dark .style-impressionist-card,
+html.dark .style-water-caustics,
+html.dark .style-halftone-btn,
+html.dark .style-felt-surface,
+html.dark .style-paper-card,
+html.dark .glass-card,
+html.dark .style-pixel-icon,
+html.dark .style-iridescent-3d,
+html.dark .style-grass-footer,
+html.dark .glass-sidebar,
+html.dark .glass-navbar,
+html.dark .glass-panel,
+html.dark .glass-btn,
+html.dark .glass-btn-red,
+html.dark .win95-panel,
+html.dark .win95-btn {
+  background: #1E1E1E !important;
+  box-shadow: 8px 8px 16px #0A0A0A, -8px -8px 16px #2A2A2A !important;
+  color: #F8FAFC;
+}
+
+html.dark .neu-btn:active,
+html.dark .neu-pressed,
+html.dark .neu-btn-round:active,
+html.dark .neu-inset,
+html.dark .style-fluted-input,
+html.dark .style-grainy-orange,
+html.dark .style-dithered-alert,
+html.dark .style-blurred-photo-frame,
+html.dark .style-stippled-bar-track,
+html.dark .glass-card-dark,
+html.dark .glass-btn:active,
+html.dark .glass-btn-red:active,
+html.dark .glass-input,
+html.dark .glass-input:focus,
+html.dark .win95-btn:active,
+html.dark .win95-inset {
+  background: #1A1A1A !important;
+  box-shadow: inset 4px 4px 8px #0A0A0A, inset -4px -4px 8px #2A2A2A !important;
+  color: #F8FAFC !important;
+}
+
+html.dark .glass-btn:hover {
+  color: #F87171;
+}
+
+html.dark .glass-btn-red,
+html.dark .glass-btn-red:hover,
+html.dark .style-grainy-orange,
+html.dark .style-dithered-alert,
+html.dark .style-iridescent-3d {
+  color: #F87171 !important;
+}
+
+html.dark .style-thermal-title {
+  background-image: linear-gradient(110deg, #f87171 0%, #ef4444 55%, #fb923c 100%);
+}
+
+html.dark .style-topo-divider::before {
+  background: #1E1E1E;
+  box-shadow: inset 1px 1px 2px #0A0A0A, inset -1px -1px 2px #2A2A2A;
+}
+
+html.dark .glass-input::placeholder,
+html.dark .style-fluted-input::placeholder,
+html.dark input::placeholder,
+html.dark textarea::placeholder {
+  color: #94A3B8;
+}
+
+html.dark select option {
+  background-color: #1E1E1E !important;
+  color: #F8FAFC !important;
+}
+
+html.dark .bg-\[\#E0E5EC\]:not(.neu-card):not(.neu-btn):not(.neu-btn-round):not(.neu-inset):not([class*="dark:bg-"]) {
+  background-color: #121212 !important;
+}
+
+html.dark .bg-\[\#E0E5EC\][class*="shadow-\[inset"]:not([class*="dark:bg-"]) {
+  background-color: #1A1A1A !important;
+}
+
+html.dark .bg-\[\#E0E5EC\]\/75,
+html.dark .bg-\[\#E0E5EC\]\/80,
+html.dark .bg-\[\#E0E5EC\]\/90,
+html.dark .bg-\[\#E0E5EC\]\/95 {
+  background-color: rgba(18, 18, 18, 0.85) !important;
+}
+
+html.dark .text-slate-900,
+html.dark .text-slate-800 {
+  color: #F8FAFC !important;
+}
+
+html.dark .text-slate-700 {
+  color: #E2E8F0 !important;
+}
+
+html.dark .text-slate-600 {
+  color: #CBD5E1 !important;
+}
+
+html.dark .text-slate-500 {
+  color: #94A3B8 !important;
+}
+
+html.dark .text-red-600,
+html.dark .hover\:text-red-600:hover {
+  color: #F87171 !important;
+}
+
+html.dark .text-emerald-700,
+html.dark .hover\:text-emerald-700:hover {
+  color: #34D399 !important;
+}
+
+html.dark .text-amber-700 {
+  color: #FBBF24 !important;
+}
+
+html.dark [class*="shadow-[8px_8px_16px_#B8BCC4"] {
+  box-shadow: 8px 8px 16px #0A0A0A, -8px -8px 16px #2A2A2A !important;
+}
+
+html.dark [class*="shadow-[4px_4px_10px_#B8BCC4"] {
+  box-shadow: 4px 4px 10px #0A0A0A, -4px -4px 10px #2A2A2A !important;
+}
+
+html.dark [class*="shadow-[inset_4px_4px_8px_#B8BCC4"] {
+  box-shadow: inset 4px 4px 8px #0A0A0A, inset -4px -4px 8px #2A2A2A !important;
+}
+
+html.dark [class*="shadow-[inset_6px_6px_12px_#B8BCC4"] {
+  box-shadow: inset 6px 6px 12px #0A0A0A, inset -6px -6px 12px #2A2A2A !important;
+}
+
+html.dark [class*="shadow-[inset_2px_2px_4px_#B8BCC4"] {
+  box-shadow: inset 2px 2px 4px #0A0A0A, inset -2px -2px 4px #2A2A2A !important;
+}
+
+html.dark [class*="shadow-[3px_3px_6px_#B8BCC4"] {
+  box-shadow: 3px 3px 6px #0A0A0A, -3px -3px 6px #2A2A2A !important;
+}
+
+html.dark [class*="shadow-[2px_2px_6px_#B8BCC4"] {
+  box-shadow: 2px 2px 6px #0A0A0A, -2px -2px 6px #2A2A2A !important;
+}
+
+html.dark [class*="hover:shadow-[inset_4px_4px_8px_#B8BCC4"]:hover {
+  box-shadow: inset 4px 4px 8px #0A0A0A, inset -4px -4px 8px #2A2A2A !important;
+}
+
+@media print {
+  body {
+    background: #ffffff !important;
+    color: #000000 !important;
+  }
+  .no-print,
+  .style-noise-overlay {
+    display: none !important;
+  }
+  .print-only-sheet {
+    background: #ffffff !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+    color: #000000 !important;
+    border-color: #cbd5e1 !important;
+    box-shadow: none !important;
+  }
+  .print-only-sheet * {
+    color: #0f172a !important;
+    background-image: none !important;
+    backdrop-filter: none !important;
+    box-shadow: none !important;
+  }
+}
+
+@keyframes pulseRedCharacter {
+  0%, 100% {
+    filter: drop-shadow(0 0 12px rgba(239, 68, 68, 0.95)) drop-shadow(0 0 26px rgba(220, 38, 38, 0.8));
+  }
+  50% {
+    filter: drop-shadow(0 0 0px rgba(239, 68, 68, 0));
+  }
+}
+
+.pulse-red-character {
+  animation: pulseRedCharacter 1s ease-in-out infinite;
+}
+
+@keyframes pulseRedCardOverlay {
+  0%, 100% {
+    background-color: rgba(239, 68, 68, 0.24);
+    box-shadow: inset 0 0 0 3px rgba(239, 68, 68, 0.95), 0 0 22px rgba(239, 68, 68, 0.75);
+  }
+  50% {
+    background-color: rgba(239, 68, 68, 0);
+    box-shadow: inset 0 0 0 0px rgba(239, 68, 68, 0), 0 0 0px rgba(239, 68, 68, 0);
+  }
+}
+
+.pulse-red-card-overlay {
+  animation: pulseRedCardOverlay 1s ease-in-out infinite;
+}
+
