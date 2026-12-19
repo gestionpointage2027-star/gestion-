@@ -44,10 +44,6 @@ export default function App() {
   // Sync light/dark class on <html>
   useEffect(() => {
     document.documentElement.classList.toggle('dark', data.settings.theme === 'dark');
-    const metaTheme = document.querySelector('meta[name="theme-color"]');
-    if (metaTheme) {
-      metaTheme.setAttribute('content', data.settings.theme === 'dark' ? '#0f141c' : '#eef1f5');
-    }
   }, [data.settings.theme]);
 
   // Sync sound mute flag

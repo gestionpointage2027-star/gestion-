@@ -12,14 +12,15 @@ export default defineConfig(() => {
       tailwindcss(),
       VitePWA({
         registerType: 'autoUpdate',
-        includeAssets: ['icon.svg', 'apple-touch-icon.png', 'pwa-192x192.png', 'pwa-512x512.png'],
+        manifestFilename: 'manifest.json',
+        includeAssets: ['icon.svg', 'apple-touch-icon.png', 'pwa-192x192.png', 'pwa-512x512.png', 'pwa-maskable-512x512.png'],
         manifest: {
           id: '/',
-          name: 'ONE — FOUR EL-MASSIRA',
+          name: 'ONE - FOUR EL-MASSIRA',
           short_name: 'ONE',
-          description: 'Gestion atelier hors-ligne : Stock, Pointage, Modèles, Panier, Clients, Factures et Stats.',
-          theme_color: '#eef1f5',
-          background_color: '#eef1f5',
+          description: 'Application de gestion hors-ligne pour FOUR EL-MASSIRA : Stock, Pointage, Modèles, Commandes, Clients, Factures et Statistiques.',
+          theme_color: '#dc2626',
+          background_color: '#dc2626',
           display: 'standalone',
           orientation: 'portrait',
           start_url: '/',
@@ -46,11 +47,12 @@ export default defineConfig(() => {
           ],
         },
         workbox: {
-          globPatterns: ['**/*.{js,css,html,ico,png,svg,jpg,jpeg,webp}'],
+          globPatterns: ['**/*.{js,css,html,ico,png,svg,jpg,jpeg,webp,json}'],
           maximumFileSizeToCacheInBytes: 6 * 1024 * 1024,
         },
         devOptions: {
-          enabled: false,
+          enabled: true,
+          type: 'module',
         },
       }),
       // Copies src/assets into dist/ so root-relative URLs like
