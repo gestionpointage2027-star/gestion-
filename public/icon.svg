@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <rect width="512" height="512" rx="112" fill="#182230"/>
+  <rect x="36" y="36" width="440" height="440" rx="84" fill="none" stroke="#d97706" stroke-width="10" stroke-opacity="0.45"/>
+  <text x="256" y="295" font-family="system-ui, -apple-system, sans-serif" font-weight="800" font-size="146" letter-spacing="-4" fill="#f8fafc" text-anchor="middle">ONE</text>
+  <rect x="176" y="330" width="160" height="10" rx="5" fill="#d97706"/>
+</svg>

@@ -1,0 +1,6 @@
+{
+  "name": "ONE — FOUR EL-MASSIRA",
+  "description": "Offline-first workshop management app for FOUR EL-MASSIRA: Stock, Pointage, Modèles, Panier, Clients, Factures, Stats, and Archive.",
+  "requestFramePermissions": ["camera"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

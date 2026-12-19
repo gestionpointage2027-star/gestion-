@@ -1,0 +1,148 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --font-display: "DIN Condensed", "Roboto Condensed", "Arial Narrow", "Trebuchet MS", system-ui, sans-serif;
+  --font-body: "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
+  --font-mono: ui-monospace, "SFMono-Regular", Menlo, Monaco, Consolas, monospace;
+}
+
+@layer base {
+  html {
+    font-family: var(--font-body);
+    -webkit-tap-highlight-color: transparent;
+    scroll-behavior: smooth;
+  }
+
+  body {
+    @apply bg-[#eef1f5] text-slate-900 dark:bg-[#0f141c] dark:text-slate-100 antialiased selection:bg-amber-200 dark:selection:bg-amber-700;
+    overscroll-behavior-y: contain;
+  }
+
+  h1, h2, h3, .font-display {
+    font-family: var(--font-display);
+  }
+}
+
+/* Light & Dark Neumorphic Keypad Surfaces */
+.neu-surface {
+  background: #eef1f5;
+  box-shadow: 9px 9px 20px #cdd3dc, -9px -9px 20px #ffffff;
+}
+.dark .neu-surface {
+  background: #161d28;
+  box-shadow: 8px 8px 18px #0a0e14, -8px -8px 18px #222c3c;
+}
+
+.neu-key {
+  background: #eef1f5;
+  box-shadow: 6px 6px 14px #cfd5de, -6px -6px 14px #ffffff;
+  transition: transform 110ms cubic-bezier(0.16, 1, 0.3, 1), box-shadow 110ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+.neu-key:active {
+  transform: scale(0.94);
+  box-shadow: inset 4px 4px 9px #cfd5de, inset -4px -4px 9px #ffffff;
+}
+.dark .neu-key {
+  background: #1a2230;
+  box-shadow: 6px 6px 14px #0b0f15, -6px -6px 14px #253042;
+}
+.dark .neu-key:active {
+  transform: scale(0.94);
+  box-shadow: inset 4px 4px 9px #0b0f15, inset -4px -4px 9px #253042;
+}
+
+.neu-inset {
+  background: #e9edf2;
+  box-shadow: inset 4px 4px 9px #cfd5de, inset -4px -4px 9px #ffffff;
+}
+.dark .neu-inset {
+  background: #121822;
+  box-shadow: inset 4px 4px 9px #090c11, inset -4px -4px 9px #1d2635;
+}
+
+/* Login Error Shake */
+@keyframes shakeX {
+  0%, 100% { transform: translateX(0); }
+  16% { transform: translateX(-14px); }
+  32% { transform: translateX(14px); }
+  48% { transform: translateX(-10px); }
+  64% { transform: translateX(10px); }
+  80% { transform: translateX(-5px); }
+}
+.animate-shake {
+  animation: shakeX 420ms cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
+}
+
+/* Truck Fullscreen Confirmation Transition */
+@keyframes truckDrive {
+  0% { transform: translateX(-115%); }
+  45% { transform: translateX(0%); }
+  62% { transform: translateX(2%); }
+  100% { transform: translateX(118%); }
+}
+.animate-truck-drive {
+  animation: truckDrive 1850ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@keyframes truckBounce {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-4px); }
+}
+.animate-truck-bounce {
+  animation: truckBounce 220ms ease-in-out infinite;
+}
+
+/* Respect reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  .animate-shake,
+  .animate-truck-drive,
+  .animate-truck-bounce {
+    animation-duration: 1ms !important;
+  }
+}
+
+/* Print Layout — Crisp Clean A4 Paper */
+@media print {
+  @page {
+    size: A4 portrait;
+    margin: 12mm;
+  }
+  html, body {
+    background: #ffffff !important;
+    color: #000000 !important;
+  }
+  .no-print {
+    display: none !important;
+  }
+  .print-only {
+    display: block !important;
+  }
+  .print-sheet {
+    box-shadow: none !important;
+    border: none !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    background: #ffffff !important;
+    color: #000000 !important;
+  }
+  .print-break-inside-avoid {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+}
+
+/* Clean scrollbars */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(100, 116, 139, 0.35);
+  border-radius: 9999px;
+}
