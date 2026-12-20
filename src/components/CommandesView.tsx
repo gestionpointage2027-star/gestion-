@@ -4,7 +4,6 @@ import {
   Hammer,
   Minus,
   Plus,
-  ShoppingCart,
   Trash2,
   UserPlus,
 } from 'lucide-react';
@@ -18,6 +17,8 @@ import type {
 import { SubPageHeader } from './SubPageHeader';
 import { TruckTransition } from './TruckTransition';
 import { ConfirmDialog } from './ConfirmDialog';
+import { LottieState } from './LottieState';
+import { ImageViewerModal } from './ImageViewerModal';
 import {
   formatDateFR,
   formatMoneyDH,
@@ -56,9 +57,9 @@ export function CommandesView({
   const [step, setStep] = useState<'cart' | 'client'>('cart');
   const [truckOpen, setTruckOpen] = useState(false);
   const [removeTarget, setRemoveTarget] = useState<CartItem | null>(null);
+  const [viewer, setViewer] = useState<{ src: string; title: string } | null>(null);
   const [cartError, setCartError] = useState('');
 
-  // Client step state
   const [clientMode, setClientMode] = useState<'existing' | 'new'>(
     clients.length > 0 ? 'existing' : 'new'
   );
@@ -196,9 +197,9 @@ export function CommandesView({
   };
 
   return (
-    <div className="min-h-screen bg-[#eef1f5] dark:bg-[#0f141c] pb-20">
+    <div className="iron-bg min-h-screen pb-28 text-white">
       <SubPageHeader
-        title={step === 'cart' ? 'PANIER' : 'CLIENTS — PAIEMENT'}
+        title={step === 'cart' ? 'COMMANDES' : 'PAIEMENT'}
         subtitle={`Facture N° ${nextInvoiceNumber} · ${formatDateFR(activeDate)}`}
         onBack={() => {
           if (step === 'client') {
@@ -212,12 +213,9 @@ export function CommandesView({
       <div className="mx-auto max-w-4xl px-4 sm:px-6 py-5">
         {step === 'cart' ? (
           <>
-            {/* Quick Add Models strip */}
             {models.length > 0 && (
               <section>
-                <h2 className="font-display text-2xl font-bold text-slate-900 dark:text-white">
-                  Choisir des modèles
-                </h2>
+                <h2 className="text-lg font-semibold text-white">Choisir des modèles</h2>
                 <div className="mt-3 flex gap-3 overflow-x-auto pb-2">
                   {models.map((m) => (
                     <button
@@ -228,20 +226,18 @@ export function CommandesView({
                         setCartError('');
                         onAddToCart(m);
                       }}
-                      className="flex w-36 shrink-0 flex-col overflow-hidden rounded-2xl bg-white dark:bg-[#1a2230] text-left shadow-sm active:scale-95 transition"
+                      className="glass-card glass-shine flex w-36 shrink-0 flex-col overflow-hidden rounded-2xl text-left"
                     >
-                      <div className="h-24 w-full bg-slate-100 dark:bg-slate-800 flex items-center justify-center">
+                      <div className="h-24 w-full bg-white/8 flex items-center justify-center">
                         {m.photo ? (
                           <img src={m.photo} alt={m.name} className="h-full w-full object-cover" />
                         ) : (
-                          <Hammer className="h-8 w-8 text-slate-400" />
+                          <Hammer className="h-8 w-8 text-white/45" strokeWidth={1.4} />
                         )}
                       </div>
                       <div className="p-2.5">
-                        <div className="font-bold text-sm text-slate-900 dark:text-white truncate">
-                          {m.name}
-                        </div>
-                        <div className="font-mono text-xs font-bold text-amber-700 dark:text-amber-400">
+                        <div className="font-semibold text-sm text-white truncate">{m.name}</div>
+                        <div className="font-mono text-xs font-bold text-sky-300">
                           {m.price === null ? 'Prix à saisir' : formatMoneyDH(m.price)}
                         </div>
                       </div>
@@ -251,46 +247,53 @@ export function CommandesView({
               </section>
             )}
 
-            {/* Cart Items */}
             <section className="mt-6">
-              <h2 className="font-display text-2xl font-bold text-slate-900 dark:text-white">
-                Articles dans le PANIER ({cart.reduce((s, c) => s + c.qty, 0)})
+              <h2 className="text-lg font-semibold text-white">
+                PANIER ({cart.reduce((s, c) => s + c.qty, 0)})
               </h2>
 
               {cart.length === 0 ? (
-                <div className="mt-3 rounded-3xl bg-white dark:bg-[#1a2230] p-10 text-center shadow-sm">
-                  <ShoppingCart className="mx-auto h-12 w-12 text-slate-400" />
-                  <p className="mt-3 text-base text-slate-500 dark:text-slate-400">
+                <div className="glass-card animate-card-pop mt-3 rounded-[28px] p-10 text-center">
+                  <LottieState kind="empty" size={96} />
+                  <p className="mt-2 text-sm text-white/60">
                     {models.length === 0
-                      ? 'Ajoutez d’abord des modèles dans la partie Modèles.'
+                      ? 'Ajoutez d’abord des modèles dans la partie Modeles.'
                       : 'Appuyez sur un modèle ci-dessus pour l’ajouter au panier.'}
                   </p>
                 </div>
               ) : (
                 <div className="mt-3 space-y-3">
-                  {cart.map((item) => {
+                  {cart.map((item, idx) => {
                     const lineTotal = (item.unitPrice ?? 0) * item.qty;
                     return (
                       <div
                         key={item.id}
-                        className="flex flex-col sm:flex-row gap-4 rounded-3xl bg-white dark:bg-[#1a2230] p-4 shadow-sm"
+                        style={{ animationDelay: `${idx * 45}ms` }}
+                        className="glass-card animate-card-pop flex flex-col sm:flex-row gap-4 rounded-[26px] p-4"
                       >
                         <div className="flex items-center gap-3 flex-1 min-w-0">
-                          <div className="h-20 w-20 shrink-0 overflow-hidden rounded-2xl bg-slate-100 dark:bg-slate-800 flex items-center justify-center">
+                          <button
+                            type="button"
+                            onClick={() => {
+                              if (item.photo) {
+                                playSound('tick');
+                                setViewer({ src: item.photo, title: item.name });
+                              }
+                            }}
+                            className="glass-circle h-20 w-20 shrink-0 overflow-hidden rounded-2xl flex items-center justify-center"
+                          >
                             {item.photo ? (
                               <img src={item.photo} alt={item.name} className="h-full w-full object-cover" />
                             ) : (
-                              <Hammer className="h-8 w-8 text-slate-400" />
+                              <Hammer className="h-8 w-8 text-white/50" strokeWidth={1.4} />
                             )}
-                          </div>
+                          </button>
                           <div className="min-w-0 flex-1">
-                            <h3 className="font-display text-2xl font-bold text-slate-900 dark:text-white truncate">
+                            <h3 className="text-lg font-semibold text-white truncate">
                               {item.name}
                             </h3>
                             <div className="mt-1 flex items-center gap-2">
-                              <span className="text-xs font-semibold text-slate-500 dark:text-slate-400">
-                                Prix Unit. (DH) :
-                              </span>
+                              <span className="text-xs font-medium text-white/60">Prix Unit. :</span>
                               <input
                                 type="number"
                                 step="any"
@@ -307,8 +310,8 @@ export function CommandesView({
                                 }}
                                 className={`min-h-[38px] w-28 rounded-xl border px-2 font-mono text-sm font-bold ${
                                   item.unitPrice === null
-                                    ? 'border-amber-500 bg-amber-50 dark:bg-amber-900/30 text-amber-900 dark:text-amber-200'
-                                    : 'border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-900'
+                                    ? 'border-amber-400/70 bg-amber-500/20 text-amber-200 placeholder:text-amber-200/70'
+                                    : 'glass-input'
                                 }`}
                               />
                             </div>
@@ -316,7 +319,7 @@ export function CommandesView({
                         </div>
 
                         <div className="flex items-center justify-between sm:justify-end gap-3">
-                          <div className="flex items-center gap-1 rounded-2xl bg-slate-100 dark:bg-slate-800 p-1">
+                          <div className="flex items-center gap-1 rounded-full border border-white/15 bg-black/30 p-1">
                             <button
                               type="button"
                               aria-label="Diminuer"
@@ -328,11 +331,11 @@ export function CommandesView({
                                   onUpdateCartItem({ ...item, qty: item.qty - 1 });
                                 }
                               }}
-                              className="flex h-10 w-10 items-center justify-center rounded-xl bg-white dark:bg-slate-900"
+                              className="glass-circle flex h-9 w-9 items-center justify-center rounded-full text-white"
                             >
                               <Minus className="h-4 w-4" />
                             </button>
-                            <span className="w-10 text-center font-mono text-lg font-bold">
+                            <span className="w-9 text-center font-mono text-base font-bold">
                               {item.qty}
                             </span>
                             <button
@@ -342,14 +345,14 @@ export function CommandesView({
                                 playSound('tick');
                                 onUpdateCartItem({ ...item, qty: item.qty + 1 });
                               }}
-                              className="flex h-10 w-10 items-center justify-center rounded-xl bg-white dark:bg-slate-900"
+                              className="glass-circle flex h-9 w-9 items-center justify-center rounded-full text-white"
                             >
                               <Plus className="h-4 w-4" />
                             </button>
                           </div>
 
-                          <div className="text-right min-w-[96px]">
-                            <div className="font-mono tabular-nums text-lg font-bold text-slate-900 dark:text-white">
+                          <div className="text-right min-w-[92px]">
+                            <div className="font-mono tabular-nums text-base font-bold text-sky-300">
                               {item.unitPrice === null ? '—' : formatMoneyDH(lineTotal)}
                             </div>
                           </div>
@@ -358,9 +361,9 @@ export function CommandesView({
                             type="button"
                             aria-label="Retirer"
                             onClick={() => setRemoveTarget(item)}
-                            className="flex h-10 w-10 items-center justify-center rounded-xl text-red-600 hover:bg-red-50 dark:hover:bg-red-900/30"
+                            className="flex h-9 w-9 items-center justify-center rounded-full text-red-400 hover:bg-red-500/20"
                           >
-                            <Trash2 className="h-5 w-5" />
+                            <Trash2 className="h-4 w-4" />
                           </button>
                         </div>
                       </div>
@@ -370,45 +373,41 @@ export function CommandesView({
               )}
             </section>
 
-            {/* Total & Confirm Button */}
             {cart.length > 0 && (
-              <div className="mt-6 rounded-3xl bg-white dark:bg-[#1a2230] p-5 shadow-md">
+              <div className="glass-card animate-card-pop mt-6 rounded-[28px] p-5">
                 <div className="flex items-center justify-between">
-                  <span className="font-display text-2xl font-bold text-slate-700 dark:text-slate-200">
-                    TOTAL
-                  </span>
-                  <span className="font-mono tabular-nums text-3xl sm:text-4xl font-bold text-slate-900 dark:text-white">
+                  <span className="text-lg font-semibold text-white/80">TOTAL</span>
+                  <span className="font-mono tabular-nums text-3xl font-bold text-white">
                     {formatMoneyDH(cartTotal)}
                   </span>
                 </div>
                 {cartError && (
-                  <p className="mt-2 text-sm font-bold text-red-600 dark:text-red-400">{cartError}</p>
+                  <p className="mt-2 text-xs font-semibold text-red-400">{cartError}</p>
                 )}
                 <button
                   type="button"
                   onClick={handleConfirmOrderClick}
-                  className="mt-4 inline-flex min-h-[56px] w-full items-center justify-center gap-2 rounded-2xl bg-amber-600 hover:bg-amber-500 text-xl font-bold text-white active:scale-[0.98] transition"
+                  className="mt-4 inline-flex min-h-[54px] w-full items-center justify-center gap-2 rounded-2xl border border-sky-300/40 bg-sky-500/25 hover:bg-sky-500/35 text-base font-semibold text-white"
                 >
-                  <CheckCircle2 className="h-6 w-6" />
+                  <CheckCircle2 className="h-5 w-5 text-sky-300" />
                   <span>Confirmer la commande</span>
                 </button>
               </div>
             )}
           </>
         ) : (
-          /* Step 2: Client selection & payment */
           <form onSubmit={handleFinalizeInvoice} className="space-y-5">
-            <div className="flex gap-2 rounded-2xl bg-white dark:bg-[#1a2230] p-1.5 shadow-sm">
+            <div className="glass-card flex gap-1.5 rounded-full p-1.5">
               <button
                 type="button"
                 onClick={() => {
                   playSound('tick');
                   setClientMode('existing');
                 }}
-                className={`flex-1 min-h-[46px] rounded-xl text-base font-bold transition ${
+                className={`flex-1 min-h-[44px] rounded-full text-sm font-semibold ${
                   clientMode === 'existing'
-                    ? 'bg-slate-900 dark:bg-amber-600 text-white'
-                    : 'text-slate-600 dark:text-slate-300'
+                    ? 'border border-white/25 bg-white/18 text-white'
+                    : 'border border-transparent text-white/60'
                 }`}
               >
                 Client existant ({clients.length})
@@ -419,25 +418,23 @@ export function CommandesView({
                   playSound('tick');
                   setClientMode('new');
                 }}
-                className={`flex-1 min-h-[46px] rounded-xl text-base font-bold transition inline-flex items-center justify-center gap-1.5 ${
+                className={`flex-1 min-h-[44px] rounded-full text-sm font-semibold inline-flex items-center justify-center gap-1.5 ${
                   clientMode === 'new'
-                    ? 'bg-slate-900 dark:bg-amber-600 text-white'
-                    : 'text-slate-600 dark:text-slate-300'
+                    ? 'border border-white/25 bg-white/18 text-white'
+                    : 'border border-transparent text-white/60'
                 }`}
               >
-                <UserPlus className="h-5 w-5" />
+                <UserPlus className="h-4 w-4" />
                 Nouveau client
               </button>
             </div>
 
-            <div className="rounded-3xl bg-white dark:bg-[#1a2230] p-5 shadow-sm space-y-4">
+            <div className="glass-card rounded-[28px] p-5 space-y-4">
               {clientMode === 'existing' ? (
                 <div>
-                  <label className="text-sm font-bold text-slate-700 dark:text-slate-300">
-                    Choisir le client
-                  </label>
+                  <label className="text-xs font-semibold text-white/75">Choisir le client</label>
                   {clients.length === 0 ? (
-                    <p className="mt-2 text-sm text-amber-700 dark:text-amber-400">
+                    <p className="mt-2 text-xs text-amber-300">
                       Aucun client enregistré. Passez à « Nouveau client ».
                     </p>
                   ) : (
@@ -447,7 +444,7 @@ export function CommandesView({
                         playSound('tick');
                         setSelectedClientId(e.target.value);
                       }}
-                      className="mt-1 min-h-[52px] w-full rounded-2xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 px-4 text-base font-semibold"
+                      className="glass-input mt-1 min-h-[50px] w-full rounded-2xl px-4 text-sm font-semibold"
                     >
                       <option value="">-- Sélectionner --</option>
                       {clients.map((c) => (
@@ -461,32 +458,28 @@ export function CommandesView({
               ) : (
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <div className="sm:col-span-2">
-                    <label className="text-sm font-bold text-slate-700 dark:text-slate-300">
-                      Nom du client
-                    </label>
+                    <label className="text-xs font-semibold text-white/75">Nom du client</label>
                     <input
                       type="text"
                       required
                       value={newName}
                       onChange={(e) => setNewName(e.target.value)}
                       placeholder="Nom complet"
-                      className="mt-1 min-h-[48px] w-full rounded-2xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 px-4 text-base"
+                      className="glass-input mt-1 min-h-[46px] w-full rounded-2xl px-4 text-base"
                     />
                   </div>
                   <div className="sm:col-span-2">
-                    <label className="text-sm font-bold text-slate-700 dark:text-slate-300">
-                      Téléphone (optionnel)
-                    </label>
+                    <label className="text-xs font-semibold text-white/75">Téléphone (optionnel)</label>
                     <input
                       type="tel"
                       value={newPhone}
                       onChange={(e) => setNewPhone(e.target.value)}
                       placeholder="Laisser vide si aucun"
-                      className="mt-1 min-h-[48px] w-full rounded-2xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 px-4 text-base"
+                      className="glass-input mt-1 min-h-[46px] w-full rounded-2xl px-4 text-base"
                     />
                   </div>
                   <div>
-                    <label className="text-sm font-bold text-emerald-700 dark:text-emerald-400">
+                    <label className="text-xs font-semibold text-emerald-300">
                       Avance déjà donnée (DH)
                     </label>
                     <input
@@ -495,30 +488,25 @@ export function CommandesView({
                       min="0"
                       value={newAvance}
                       onChange={(e) => setNewAvance(e.target.value)}
-                      className="mt-1 min-h-[48px] w-full rounded-2xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 px-4 font-mono text-base"
+                      className="glass-input mt-1 min-h-[46px] w-full rounded-2xl px-4 font-mono text-base"
                     />
                   </div>
                   <div>
-                    <label className="text-sm font-bold text-red-700 dark:text-red-400">
-                      Ancien Crédit (DH)
-                    </label>
+                    <label className="text-xs font-semibold text-red-400">Ancien Crédit (DH)</label>
                     <input
                       type="number"
                       step="any"
                       min="0"
                       value={newCredit}
                       onChange={(e) => setNewCredit(e.target.value)}
-                      className="mt-1 min-h-[48px] w-full rounded-2xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 px-4 font-mono text-base"
+                      className="glass-input mt-1 min-h-[46px] w-full rounded-2xl px-4 font-mono text-base"
                     />
                   </div>
                 </div>
               )}
 
-              {/* Payment Mode */}
               <div>
-                <label className="text-sm font-bold text-slate-700 dark:text-slate-300">
-                  Mode de paiement
-                </label>
+                <label className="text-xs font-semibold text-white/75">Mode de paiement</label>
                 <div className="mt-2 grid grid-cols-3 gap-2">
                   {PAYMENT_MODES.map((mode) => (
                     <button
@@ -528,10 +516,10 @@ export function CommandesView({
                         playSound('tick');
                         setPaymentMode(mode);
                       }}
-                      className={`min-h-[48px] rounded-2xl text-base font-bold transition ${
+                      className={`min-h-[44px] rounded-xl border text-sm font-semibold ${
                         paymentMode === mode
-                          ? 'bg-blue-600 text-white'
-                          : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200'
+                          ? 'border-white/35 bg-white/22 text-white'
+                          : 'border-white/12 bg-white/6 text-white/65'
                       }`}
                     >
                       {mode}
@@ -540,9 +528,8 @@ export function CommandesView({
                 </div>
               </div>
 
-              {/* Amount Paid Now */}
               <div>
-                <label className="text-sm font-bold text-slate-700 dark:text-slate-300">
+                <label className="text-xs font-semibold text-white/75">
                   Combien il a payé maintenant (DH)
                 </label>
                 <div className="mt-1 flex gap-2">
@@ -553,7 +540,7 @@ export function CommandesView({
                     value={paidNowInput}
                     onChange={(e) => setPaidNowInput(e.target.value)}
                     placeholder="0"
-                    className="min-h-[52px] flex-1 rounded-2xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 px-4 font-mono text-2xl font-bold"
+                    className="glass-input min-h-[50px] flex-1 rounded-2xl px-4 font-mono text-2xl font-bold"
                   />
                   <button
                     type="button"
@@ -561,7 +548,7 @@ export function CommandesView({
                       playSound('tick');
                       setPaidNowInput(String(netAfterAvance));
                     }}
-                    className="min-h-[52px] rounded-2xl bg-slate-200 dark:bg-slate-800 px-4 text-sm font-bold whitespace-nowrap"
+                    className="min-h-[50px] rounded-2xl border border-white/20 bg-white/12 px-4 text-xs font-semibold text-white whitespace-nowrap"
                   >
                     Tout payer
                   </button>
@@ -569,44 +556,43 @@ export function CommandesView({
               </div>
             </div>
 
-            {/* Balance Preview Before & After Sale */}
-            <div className="rounded-3xl bg-white dark:bg-[#1a2230] p-5 shadow-md space-y-2.5 text-base">
+            <div className="glass-card rounded-[28px] p-5 space-y-2.5 text-sm sm:text-base">
               <div className="flex justify-between">
-                <span className="text-slate-600 dark:text-slate-400">Montant facture</span>
+                <span className="text-white/65">Montant facture</span>
                 <strong className="font-mono">{formatMoneyDH(cartTotal)}</strong>
               </div>
               <div className="flex justify-between">
-                <span className="text-slate-600 dark:text-slate-400">Ancienne dette (Crédit avant)</span>
-                <strong className="font-mono text-red-600 dark:text-red-400">
+                <span className="text-white/65">Ancienne dette (Crédit avant)</span>
+                <strong className="font-mono text-red-400">
                   {formatMoneyDH(baseOldDebt)}
                 </strong>
               </div>
               {baseAvance > 0 && (
                 <div className="flex justify-between">
-                  <span className="text-slate-600 dark:text-slate-400">Avance déduite de la facture</span>
-                  <strong className="font-mono text-emerald-700 dark:text-emerald-400">
+                  <span className="text-white/65">Avance déduite</span>
+                  <strong className="font-mono text-emerald-300">
                     - {formatMoneyDH(avanceUsed)}
                   </strong>
                 </div>
               )}
               <div className="flex justify-between">
-                <span className="text-slate-600 dark:text-slate-400">Payé maintenant ({paymentMode})</span>
+                <span className="text-white/65">Payé maintenant ({paymentMode})</span>
                 <strong className="font-mono">- {formatMoneyDH(paidNow)}</strong>
               </div>
-              <div className="flex justify-between border-t border-slate-200 dark:border-slate-700 pt-2.5 text-lg font-bold">
+              <div className="flex justify-between border-t border-white/15 pt-2.5 text-base font-bold">
                 <span>RESTE SUR FACTURE</span>
-                <span className={`font-mono ${invoiceRemaining > 0 ? 'text-red-600 dark:text-red-400' : 'text-emerald-700 dark:text-emerald-400'}`}>
+                <span className={`font-mono ${invoiceRemaining > 0 ? 'text-red-400' : 'text-emerald-300'}`}>
                   {formatMoneyDH(invoiceRemaining)}
                 </span>
               </div>
-              <div className="flex justify-between text-lg font-bold">
+              <div className="flex justify-between text-base font-bold">
                 <span>Total crédit après vente</span>
-                <span className="font-mono text-slate-900 dark:text-white">
+                <span className="font-mono text-white">
                   {formatMoneyDH(totalDebtAfterSale)}
                 </span>
               </div>
               {avanceAfterSale > 0 && (
-                <div className="flex justify-between text-sm font-semibold text-emerald-700 dark:text-emerald-400">
+                <div className="flex justify-between text-xs font-semibold text-emerald-300">
                   <span>Avance restante du client</span>
                   <span className="font-mono">{formatMoneyDH(avanceAfterSale)}</span>
                 </div>
@@ -614,12 +600,12 @@ export function CommandesView({
             </div>
 
             {clientError && (
-              <p className="text-sm font-bold text-red-600 dark:text-red-400">{clientError}</p>
+              <p className="text-xs font-semibold text-red-400">{clientError}</p>
             )}
 
             <button
               type="submit"
-              className="min-h-[56px] w-full rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-xl font-bold text-white active:scale-[0.98] transition"
+              className="min-h-[54px] w-full rounded-2xl border border-white/30 bg-white/20 hover:bg-white/28 text-base font-semibold text-white"
             >
               Créer la FACTURE N° {nextInvoiceNumber}
             </button>
@@ -637,6 +623,7 @@ export function CommandesView({
         }}
       />
 
+      <ImageViewerModal src={viewer?.src ?? null} title={viewer?.title} onClose={() => setViewer(null)} />
       <ConfirmDialog
         open={!!removeTarget}
         title="Retirer du panier ?"
@@ -644,9 +631,7 @@ export function CommandesView({
         confirmLabel="Oui, retirer"
         onCancel={() => setRemoveTarget(null)}
         onConfirm={() => {
-          if (removeTarget) {
-            onRemoveCartItem(removeTarget.id);
-          }
+          if (removeTarget) onRemoveCartItem(removeTarget.id);
           setRemoveTarget(null);
         }}
       />

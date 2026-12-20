@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
-import { CheckCircle2, Truck } from 'lucide-react';
+import { Truck } from 'lucide-react';
+import { LottieState } from './LottieState';
 import { formatDateFR } from '../utils/date';
 import { playSound } from '../utils/sounds';
 
@@ -27,46 +28,44 @@ export function TruckTransition({ open, invoiceNumber, dateISO, onContinue }: Tr
   if (!open) return null;
 
   return (
-    <div className="fixed inset-0 z-50 flex flex-col items-center justify-center overflow-hidden bg-slate-900 text-white no-print">
+    <div className="fixed inset-0 z-50 flex flex-col items-center justify-center overflow-hidden iron-bg text-white no-print">
       {phase === 'driving' ? (
         <div className="relative flex h-full w-full flex-col items-center justify-center">
           <div className="w-full overflow-hidden py-10">
             <div className="animate-truck-drive flex flex-col items-center justify-center">
               <div className="animate-truck-bounce flex flex-col items-center">
                 <div className="flex items-end gap-0">
-                  <div className="flex h-36 w-56 sm:h-44 sm:w-72 items-center justify-center rounded-t-3xl rounded-bl-xl bg-amber-500 shadow-2xl">
-                    <span className="font-display text-4xl sm:text-5xl font-bold tracking-wide text-slate-950">
+                  <div className="glass-card flex h-36 w-56 sm:h-44 sm:w-72 items-center justify-center rounded-t-3xl rounded-bl-xl px-3">
+                    <span className="text-2xl sm:text-3xl font-bold tracking-[0.14em] text-white text-center">
                       FOUR EL-MASSIRA
                     </span>
                   </div>
-                  <div className="flex h-24 w-24 sm:h-28 sm:w-28 items-center justify-center rounded-tr-3xl rounded-br-xl bg-slate-100 text-slate-900 shadow-xl">
-                    <Truck className="h-14 w-14 sm:h-16 sm:w-16" />
+                  <div className="flex h-24 w-24 sm:h-28 sm:w-28 items-center justify-center rounded-tr-3xl rounded-br-xl border border-white/30 bg-white/18 text-white shadow-xl backdrop-blur-md">
+                    <Truck className="h-14 w-14 sm:h-16 sm:w-16" strokeWidth={1.6} />
                   </div>
                 </div>
                 <div className="flex w-80 sm:w-[25rem] justify-between px-8 -mt-4">
-                  <div className="h-12 w-12 rounded-full border-4 border-slate-300 bg-slate-950" />
-                  <div className="h-12 w-12 rounded-full border-4 border-slate-300 bg-slate-950" />
+                  <div className="h-12 w-12 rounded-full border-4 border-white/70 bg-[#14171A]" />
+                  <div className="h-12 w-12 rounded-full border-4 border-white/70 bg-[#14171A]" />
                 </div>
               </div>
             </div>
           </div>
-          <div className="h-1.5 w-full bg-amber-500/40" />
-          <p className="mt-8 font-display text-3xl sm:text-4xl font-bold tracking-wide text-white">
+          <div className="h-px w-full bg-white/25" />
+          <p className="mt-8 text-2xl sm:text-3xl font-semibold tracking-wide text-white/90">
             Validation de la commande…
           </p>
         </div>
       ) : (
-        <div className="flex flex-col items-center px-6 text-center">
-          <div className="flex h-24 w-24 items-center justify-center rounded-full bg-emerald-500 text-white shadow-2xl">
-            <CheckCircle2 className="h-14 w-14" />
-          </div>
-          <h2 className="mt-6 font-display text-5xl sm:text-6xl font-bold tracking-tight text-white">
+        <div className="glass-card flex flex-col items-center rounded-[32px] px-8 py-9 text-center animate-card-pop mx-4">
+          <LottieState kind="success" size={116} />
+          <h2 className="mt-3 text-4xl sm:text-5xl font-bold tracking-tight text-white">
             Confirmé
           </h2>
-          <p className="mt-3 text-2xl font-mono tabular-nums text-amber-400 font-bold">
+          <p className="mt-3 text-xl font-mono tabular-nums text-sky-300 font-semibold">
             Facture N° {invoiceNumber}
           </p>
-          <p className="mt-1 text-lg text-slate-300">
+          <p className="mt-1 text-sm text-white/65">
             Date : {formatDateFR(dateISO)}
           </p>
           <button
@@ -75,7 +74,7 @@ export function TruckTransition({ open, invoiceNumber, dateISO, onContinue }: Tr
               playSound('tick');
               onContinue();
             }}
-            className="mt-8 min-h-[56px] w-full max-w-xs rounded-2xl bg-amber-500 hover:bg-amber-400 px-8 py-4 text-xl font-bold text-slate-950 active:scale-95 transition"
+            className="mt-7 min-h-[54px] w-full max-w-xs rounded-2xl border border-white/30 bg-white/18 hover:bg-white/26 px-8 py-3.5 text-base font-semibold text-white"
           >
             Choisir le client
           </button>

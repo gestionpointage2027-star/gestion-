@@ -13,6 +13,10 @@ import type { AttendanceCode, InfoField, Worker } from '../types';
 import { SubPageHeader } from './SubPageHeader';
 import { PrintDownloadBar } from './PrintDownloadBar';
 import { ConfirmDialog } from './ConfirmDialog';
+import { AvatarCircle } from './AvatarCircle';
+import { PhotoPicker } from './PhotoPicker';
+import { ImageViewerModal } from './ImageViewerModal';
+import { LottieState } from './LottieState';
 import {
   formatDateFR,
   formatMoneyDH,
@@ -24,6 +28,7 @@ import { buildWorkerHtml, downloadTextFile } from '../utils/export';
 import { playSound } from '../utils/sounds';
 
 interface OuvriersViewProps {
+  mode?: 'ouvriers' | 'pointage';
   workers: Worker[];
   activeDate: string;
   companyName: string;
@@ -43,6 +48,7 @@ const ATTENDANCE_OPTIONS: Array<{ code: AttendanceCode; label: string }> = [
 ];
 
 export function OuvriersView({
+  mode = 'ouvriers',
   workers,
   activeDate,
   companyName,
@@ -57,6 +63,7 @@ export function OuvriersView({
 
   const [showAdd, setShowAdd] = useState(false);
   const [newName, setNewName] = useState('');
+  const [newPhoto, setNewPhoto] = useState('');
   const [newInfos, setNewInfos] = useState<InfoField[]>([
     { id: makeId('inf'), label: 'Salaire', value: '' },
   ]);
@@ -65,6 +72,7 @@ export function OuvriersView({
   const [payAmountInput, setPayAmountInput] = useState('');
   const [sheetWorkerId, setSheetWorkerId] = useState<string | null>(null);
   const [deleteTarget, setDeleteTarget] = useState<Worker | null>(null);
+  const [viewer, setViewer] = useState<{ src: string; title: string } | null>(null);
 
   const moneyWorker = workers.find((w) => w.id === moneyWorkerId) ?? null;
   const sheetWorker = workers.find((w) => w.id === sheetWorkerId) ?? null;
@@ -87,6 +95,7 @@ export function OuvriersView({
     const worker: Worker = {
       id: makeId('wrk'),
       name: clean,
+      photo: newPhoto,
       infos: validInfos,
       attendance: {},
       avance: 0,
@@ -96,6 +105,7 @@ export function OuvriersView({
     onAdd(worker);
     playSound('success');
     setNewName('');
+    setNewPhoto('');
     setNewInfos([{ id: makeId('inf'), label: 'Salaire', value: '' }]);
     setShowAdd(false);
   };
@@ -153,44 +163,49 @@ export function OuvriersView({
   if (sheetWorker) {
     const summary = getWorkerMonthSummary(sheetWorker, year, monthIndex);
     return (
-      <div className="min-h-screen bg-[#eef1f5] dark:bg-[#0f141c] pb-16">
+      <div className="iron-bg min-h-screen pb-28 text-white">
         <SubPageHeader
           title={`FICHE — ${sheetWorker.name}`}
           subtitle={formatMonthYearFR(year, monthIndex)}
           onBack={() => setSheetWorkerId(null)}
-          right={
-            <PrintDownloadBar
-              onDownload={() => handleDownloadWorker(sheetWorker)}
-            />
-          }
+          right={<PrintDownloadBar onDownload={() => handleDownloadWorker(sheetWorker)} />}
         />
         <div className="mx-auto max-w-3xl px-4 py-6">
-          <div className="print-sheet rounded-3xl bg-white dark:bg-[#1a2230] p-6 sm:p-8 shadow-md">
-            <div className="flex items-start justify-between gap-4 border-b-2 border-slate-900 dark:border-slate-200 pb-4">
-              <div>
-                <h2 className="font-display text-3xl font-bold text-slate-900 dark:text-white">
-                  {companyName}
-                </h2>
-                <h3 className="text-xl font-bold text-slate-800 dark:text-slate-100">
-                  FICHE OUVRIER — {sheetWorker.name}
-                </h3>
-                <p className="text-sm text-slate-500 dark:text-slate-400">
-                  {formatMonthYearFR(year, monthIndex)}
-                </p>
+          <div className="print-sheet glass-card animate-card-pop rounded-[28px] p-6 sm:p-8">
+            <div className="flex items-start justify-between gap-4 border-b border-white/25 pb-4">
+              <div className="flex items-center gap-3">
+                <div className="no-print">
+                  <AvatarCircle
+                    name={sheetWorker.name}
+                    photo={sheetWorker.photo}
+                    sizeClass="h-14 w-14"
+                    textClass="text-lg"
+                    onClick={sheetWorker.photo ? () => setViewer({ src: sheetWorker.photo!, title: sheetWorker.name }) : undefined}
+                  />
+                </div>
+                <div>
+                  <h2 className="text-2xl font-bold text-white">{companyName}</h2>
+                  <h3 className="text-base font-semibold text-white/90">
+                    FICHE OUVRIER — {sheetWorker.name}
+                  </h3>
+                  <p className="text-xs text-white/60">
+                    {formatMonthYearFR(year, monthIndex)}
+                  </p>
+                </div>
               </div>
-              <div className="text-right text-sm text-slate-600 dark:text-slate-300">
+              <div className="text-right text-xs text-white/70">
                 Date : <strong>{formatDateFR(activeDate)}</strong>
               </div>
             </div>
 
             {sheetWorker.infos.length > 0 && (
               <div className="mt-5">
-                <h4 className="font-bold text-slate-900 dark:text-white">Informations</h4>
-                <div className="mt-2 divide-y divide-slate-200 dark:divide-slate-700 border border-slate-200 dark:border-slate-700 rounded-xl">
+                <h4 className="text-sm font-semibold text-white/85">Informations</h4>
+                <div className="mt-2 divide-y divide-white/12 border border-white/15 rounded-2xl">
                   {sheetWorker.infos.map((inf) => (
                     <div key={inf.id} className="flex justify-between px-4 py-2 text-sm">
-                      <span className="font-semibold text-slate-700 dark:text-slate-300">{inf.label}</span>
-                      <span className="text-slate-900 dark:text-white">{inf.value}</span>
+                      <span className="font-semibold text-white/65">{inf.label}</span>
+                      <span className="text-white">{inf.value}</span>
                     </div>
                   ))}
                 </div>
@@ -198,33 +213,33 @@ export function OuvriersView({
             )}
 
             <div className="mt-6 grid grid-cols-2 sm:grid-cols-4 gap-3">
-              <div className="rounded-xl border border-slate-300 dark:border-slate-700 p-3">
-                <div className="text-xs text-slate-500 dark:text-slate-400">TOTAL JOURS</div>
-                <div className="font-mono tabular-nums text-2xl font-bold text-emerald-700 dark:text-emerald-400">
+              <div className="rounded-2xl border border-white/15 bg-white/6 p-3">
+                <div className="text-[11px] text-white/60">TOTAL JOURS</div>
+                <div className="font-mono tabular-nums text-2xl font-bold text-emerald-300">
                   {summary.presentDays} j
                 </div>
               </div>
-              <div className="rounded-xl border border-slate-300 dark:border-slate-700 p-3">
-                <div className="text-xs text-slate-500 dark:text-slate-400">ABSENCES</div>
-                <div className="font-mono tabular-nums text-2xl font-bold text-red-600 dark:text-red-400">
+              <div className="rounded-2xl border border-white/15 bg-white/6 p-3">
+                <div className="text-[11px] text-white/60">ABSENCES</div>
+                <div className="font-mono tabular-nums text-2xl font-bold text-red-400">
                   {summary.absentDays} j
                 </div>
               </div>
-              <div className="rounded-xl border border-slate-300 dark:border-slate-700 p-3">
-                <div className="text-xs text-slate-500 dark:text-slate-400">TOTAL HEURES</div>
-                <div className="font-mono tabular-nums text-2xl font-bold text-slate-900 dark:text-white">
+              <div className="rounded-2xl border border-white/15 bg-white/6 p-3">
+                <div className="text-[11px] text-white/60">TOTAL HEURES</div>
+                <div className="font-mono tabular-nums text-2xl font-bold text-white">
                   {summary.totalHours} h
                 </div>
               </div>
-              <div className="rounded-xl border border-slate-300 dark:border-slate-700 p-3">
-                <div className="text-xs text-slate-500 dark:text-slate-400">SALAIRE / JOUR</div>
-                <div className="font-mono tabular-nums text-xl font-bold text-slate-900 dark:text-white">
+              <div className="rounded-2xl border border-white/15 bg-white/6 p-3">
+                <div className="text-[11px] text-white/60">SALAIRE / JOUR</div>
+                <div className="font-mono tabular-nums text-xl font-bold text-sky-300">
                   {formatMoneyDH(summary.dailyRate)}
                 </div>
               </div>
             </div>
 
-            <div className="mt-5 rounded-xl border-2 border-slate-900 dark:border-slate-200 p-4 space-y-2 text-base">
+            <div className="mt-5 rounded-2xl border border-white/25 bg-white/6 p-4 space-y-2 text-sm sm:text-base">
               <div className="flex justify-between">
                 <span>Salaire calculé ({summary.equivalentDays} j)</span>
                 <strong className="font-mono tabular-nums">{formatMoneyDH(summary.earnedSalary)}</strong>
@@ -237,13 +252,11 @@ export function OuvriersView({
                 <span>Payé ce mois</span>
                 <span className="font-mono tabular-nums">- {formatMoneyDH(summary.paidThisMonth)}</span>
               </div>
-              <div className="flex justify-between border-t border-slate-300 dark:border-slate-600 pt-2 text-lg font-bold">
+              <div className="flex justify-between border-t border-white/20 pt-2 text-base font-bold">
                 <span>{summary.balance < 0 ? 'TROP PERÇU (Avance en plus)' : 'RESTE À PAYER'}</span>
                 <span
                   className={`font-mono tabular-nums ${
-                    summary.balance < 0
-                      ? 'text-red-600 dark:text-red-400'
-                      : 'text-emerald-700 dark:text-emerald-400'
+                    summary.balance < 0 ? 'text-red-400' : 'text-emerald-300'
                   }`}
                 >
                   {formatMoneyDH(Math.abs(summary.balance))}
@@ -251,8 +264,7 @@ export function OuvriersView({
               </div>
             </div>
 
-            {/* Monthly Grid */}
-            <h4 className="mt-6 font-bold text-slate-900 dark:text-white">
+            <h4 className="mt-6 text-sm font-semibold text-white">
               Pointage détaillé — {formatMonthYearFR(year, monthIndex)}
             </h4>
             <div className="mt-3 grid grid-cols-4 sm:grid-cols-7 gap-2">
@@ -263,12 +275,12 @@ export function OuvriersView({
                 return (
                   <div
                     key={d.iso}
-                    className={`rounded-lg border p-2 text-center text-xs ${
+                    className={`rounded-xl border p-2 text-center text-xs ${
                       isAbs
-                        ? 'border-red-400 bg-red-50 text-red-800 dark:bg-red-900/40 dark:text-red-200'
+                        ? 'border-red-400/50 bg-red-500/20 text-red-200'
                         : isPres
-                          ? 'border-emerald-400 bg-emerald-50 text-emerald-900 dark:bg-emerald-900/40 dark:text-emerald-200'
-                          : 'border-slate-200 dark:border-slate-700 text-slate-500'
+                          ? 'border-emerald-400/50 bg-emerald-500/18 text-emerald-200'
+                          : 'border-white/14 text-white/55'
                     }`}
                   >
                     <div className="font-bold">
@@ -282,25 +294,26 @@ export function OuvriersView({
               })}
             </div>
 
-            <div className="mt-8 grid grid-cols-2 border-2 border-slate-900 dark:border-slate-200">
-              <div className="h-28 p-3 text-sm font-bold text-slate-900 dark:text-white">
+            <div className="mt-8 grid grid-cols-2 border border-white/30">
+              <div className="h-28 p-3 text-xs font-bold text-white/85">
                 Signature de l'entreprise
               </div>
-              <div className="h-28 border-l-2 border-slate-900 dark:border-slate-200 p-3 text-sm font-bold text-slate-900 dark:text-white">
+              <div className="h-28 border-l border-white/30 p-3 text-xs font-bold text-white/85">
                 Signature de l'ouvrier
               </div>
             </div>
           </div>
         </div>
+        <ImageViewerModal src={viewer?.src ?? null} title={viewer?.title} onClose={() => setViewer(null)} />
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen bg-[#eef1f5] dark:bg-[#0f141c] pb-16">
+    <div className="iron-bg min-h-screen pb-28 text-white">
       <SubPageHeader
-        title="POINTAGE"
-        subtitle={`Ouvriers · ${formatMonthYearFR(year, monthIndex)}`}
+        title={mode === 'pointage' ? 'POINTAGE' : 'OUVRIERS'}
+        subtitle={`${workers.length} ouvrier(s) · ${formatMonthYearFR(year, monthIndex)}`}
         onBack={onBack}
         right={
           <button
@@ -309,9 +322,9 @@ export function OuvriersView({
               playSound('tick');
               setShowAdd((v) => !v);
             }}
-            className="inline-flex min-h-[44px] items-center gap-1.5 rounded-2xl bg-amber-600 hover:bg-amber-500 px-4 py-2 text-sm font-bold text-white active:scale-95 transition whitespace-nowrap"
+            className="inline-flex min-h-[42px] items-center gap-1.5 rounded-full border border-white/25 bg-white/14 hover:bg-white/22 px-4 py-2 text-sm font-semibold text-white whitespace-nowrap"
           >
-            <UserPlus className="h-5 w-5" />
+            <UserPlus className="h-4 w-4" />
             <span>Ajouter</span>
           </button>
         }
@@ -320,56 +333,74 @@ export function OuvriersView({
       <div className="mx-auto max-w-5xl px-4 sm:px-6 py-5">
         {/* Month Switcher */}
         <div className="flex flex-wrap items-center justify-between gap-3 no-print">
-          <div className="flex items-center gap-2 rounded-2xl bg-white dark:bg-[#1a2230] p-1.5 shadow-sm">
+          <div className="glass-card flex items-center gap-1 rounded-full p-1">
             <button
               type="button"
               onClick={() => shiftMonth(-1)}
               aria-label="Mois précédent"
-              className="flex h-11 w-11 items-center justify-center rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800"
+              className="flex h-10 w-10 items-center justify-center rounded-full text-white hover:bg-white/12"
             >
               <ChevronLeft className="h-5 w-5" />
             </button>
-            <span className="px-3 font-display text-2xl font-bold text-slate-900 dark:text-white min-w-[160px] text-center">
+            <span className="px-3 text-base sm:text-lg font-semibold text-white min-w-[148px] text-center">
               {formatMonthYearFR(year, monthIndex)}
             </span>
             <button
               type="button"
               onClick={() => shiftMonth(1)}
               aria-label="Mois suivant"
-              className="flex h-11 w-11 items-center justify-center rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800"
+              className="flex h-10 w-10 items-center justify-center rounded-full text-white hover:bg-white/12"
             >
               <ChevronRight className="h-5 w-5" />
             </button>
           </div>
-          <div className="text-sm text-slate-600 dark:text-slate-400">
-            Date active : <strong className="font-mono">{formatDateFR(activeDate)}</strong>
+          <div className="text-xs text-white/60">
+            Date : <strong className="font-mono text-white/90">{formatDateFR(activeDate)}</strong>
           </div>
         </div>
 
-        {/* Add Worker Form */}
+        {/* Add Worker Form with Photo Upload */}
         {showAdd && (
           <form
             onSubmit={handleAddWorker}
-            className="mt-5 rounded-3xl bg-white dark:bg-[#1a2230] p-5 shadow-md border border-slate-200 dark:border-slate-800 no-print"
+            className="glass-card animate-card-pop mt-5 rounded-[28px] p-5 no-print"
           >
-            <h2 className="font-display text-2xl font-bold text-slate-900 dark:text-white">
-              Nouvel ouvrier
-            </h2>
-            <div className="mt-3">
-              <label className="text-sm font-semibold text-slate-700 dark:text-slate-300">Nom</label>
-              <input
-                type="text"
-                required
-                value={newName}
-                onChange={(e) => setNewName(e.target.value)}
-                placeholder="Nom de l'ouvrier"
-                className="mt-1 min-h-[48px] w-full rounded-2xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 px-4 text-base text-slate-900 dark:text-white"
-              />
+            <h2 className="text-lg font-semibold text-white">Nouvel ouvrier</h2>
+
+            <div className="mt-4 flex flex-col sm:flex-row gap-4 items-center sm:items-start">
+              <div className="flex flex-col items-center gap-2 shrink-0">
+                <AvatarCircle
+                  name={newName || 'OU'}
+                  photo={newPhoto}
+                  sizeClass="h-20 w-20"
+                  textClass="text-2xl"
+                  onClick={newPhoto ? () => setViewer({ src: newPhoto, title: newName || 'Ouvrier' }) : undefined}
+                />
+                <PhotoPicker
+                  capture="user"
+                  maxDim={280}
+                  label="Photo"
+                  onPhotoSelected={setNewPhoto}
+                  className="inline-flex min-h-[36px] items-center justify-center gap-1.5 rounded-full border border-white/22 bg-white/12 px-3.5 text-xs font-semibold text-white"
+                />
+              </div>
+
+              <div className="flex-1 w-full">
+                <label className="text-xs font-medium text-white/70">Nom</label>
+                <input
+                  type="text"
+                  required
+                  value={newName}
+                  onChange={(e) => setNewName(e.target.value)}
+                  placeholder="Nom de l'ouvrier"
+                  className="glass-input mt-1 min-h-[46px] w-full rounded-2xl px-4 text-base"
+                />
+              </div>
             </div>
 
             <div className="mt-4">
               <div className="flex items-center justify-between">
-                <label className="text-sm font-semibold text-slate-700 dark:text-slate-300">
+                <label className="text-xs font-medium text-white/70">
                   Informations (Salaire, Téléphone, Poste…)
                 </label>
                 <button
@@ -378,9 +409,9 @@ export function OuvriersView({
                     playSound('tick');
                     setNewInfos((prev) => [...prev, { id: makeId('inf'), label: '', value: '' }]);
                   }}
-                  className="inline-flex min-h-[38px] items-center gap-1 rounded-xl bg-slate-100 dark:bg-slate-800 px-3 text-sm font-semibold text-slate-800 dark:text-slate-100"
+                  className="inline-flex min-h-[36px] items-center gap-1 rounded-full border border-white/18 bg-white/10 px-3 text-xs font-semibold text-white"
                 >
-                  <Plus className="h-4 w-4" />
+                  <Plus className="h-3.5 w-3.5" />
                   Ajouter info
                 </button>
               </div>
@@ -396,7 +427,7 @@ export function OuvriersView({
                           prev.map((row, i) => (i === idx ? { ...row, label: e.target.value } : row))
                         )
                       }
-                      className="min-h-[44px] rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 px-3 text-base"
+                      className="glass-input min-h-[42px] rounded-xl px-3 text-sm"
                     />
                     <input
                       type="text"
@@ -407,7 +438,7 @@ export function OuvriersView({
                           prev.map((row, i) => (i === idx ? { ...row, value: e.target.value } : row))
                         )
                       }
-                      className="min-h-[44px] rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 px-3 text-base"
+                      className="glass-input min-h-[42px] rounded-xl px-3 text-sm"
                     />
                     <button
                       type="button"
@@ -416,9 +447,9 @@ export function OuvriersView({
                         setNewInfos((prev) => prev.filter((_, i) => i !== idx));
                       }}
                       aria-label="Retirer cette ligne"
-                      className="flex min-h-[44px] min-w-[44px] items-center justify-center rounded-xl text-red-600 hover:bg-red-50 dark:hover:bg-red-900/30"
+                      className="flex min-h-[42px] min-w-[42px] items-center justify-center rounded-full text-red-400 hover:bg-red-500/20"
                     >
-                      <X className="h-5 w-5" />
+                      <X className="h-4 w-4" />
                     </button>
                   </div>
                 ))}
@@ -432,13 +463,13 @@ export function OuvriersView({
                   playSound('back');
                   setShowAdd(false);
                 }}
-                className="min-h-[48px] rounded-2xl bg-slate-100 dark:bg-slate-800 px-5 font-semibold"
+                className="min-h-[46px] rounded-2xl border border-white/15 bg-white/8 px-5 text-sm font-semibold text-white"
               >
                 Annuler
               </button>
               <button
                 type="submit"
-                className="min-h-[48px] rounded-2xl bg-emerald-600 hover:bg-emerald-700 px-6 font-bold text-white"
+                className="min-h-[46px] rounded-2xl border border-white/30 bg-white/20 hover:bg-white/28 px-6 text-sm font-semibold text-white"
               >
                 Enregistrer
               </button>
@@ -448,18 +479,18 @@ export function OuvriersView({
 
         {/* Workers List */}
         {workers.length === 0 ? (
-          <div className="mt-8 rounded-3xl bg-white dark:bg-[#1a2230] p-10 text-center shadow-sm">
-            <UserPlus className="mx-auto h-12 w-12 text-slate-400" />
-            <h2 className="mt-3 font-display text-3xl font-bold text-slate-900 dark:text-white">
+          <div className="glass-card animate-card-pop mt-8 rounded-[28px] p-10 text-center">
+            <LottieState kind="empty" size={96} />
+            <h2 className="mt-2 text-xl font-semibold text-white">
               Aucun ouvrier enregistré
             </h2>
-            <p className="mt-2 text-base text-slate-500 dark:text-slate-400">
-              Ajoutez vos ouvriers et leur salaire dans leurs informations.
+            <p className="mt-1.5 text-sm text-white/60">
+              Ajoutez vos ouvriers avec leur photo et leur salaire dans leurs informations.
             </p>
           </div>
         ) : (
-          <div className="mt-5 space-y-5">
-            {workers.map((worker) => {
+          <div className="mt-5 space-y-4">
+            {workers.map((worker, idx) => {
               const summary = getWorkerMonthSummary(worker, year, monthIndex);
               const todayCode = worker.attendance[activeDate] ?? '';
               const isTodayPresent = todayCode !== '' && todayCode !== '0';
@@ -468,30 +499,57 @@ export function OuvriersView({
               return (
                 <div
                   key={worker.id}
-                  className={`rounded-3xl p-5 shadow-sm border transition-colors ${
+                  style={{ animationDelay: `${Math.min(idx * 45, 320)}ms` }}
+                  className={`animate-card-pop rounded-[26px] p-4 sm:p-5 border transition-colors backdrop-blur-lg ${
                     isTodayAbsent
-                      ? 'bg-red-50/70 dark:bg-red-950/30 border-red-300 dark:border-red-800'
+                      ? 'bg-red-500/14 border-red-400/50'
                       : isTodayPresent
-                        ? 'bg-emerald-50/70 dark:bg-emerald-950/30 border-emerald-300 dark:border-emerald-800'
-                        : 'bg-white dark:bg-[#1a2230] border-transparent'
+                        ? 'bg-emerald-500/12 border-emerald-400/45'
+                        : 'glass-card glass-shine'
                   }`}
                 >
                   <div className="flex flex-wrap items-start justify-between gap-3">
-                    <div>
-                      <h3 className="font-display text-3xl font-bold text-slate-900 dark:text-white">
-                        {worker.name}
-                      </h3>
-                      <div className="mt-1 flex flex-wrap gap-x-3 gap-y-1 text-sm text-slate-600 dark:text-slate-300">
-                        {worker.infos.map((inf) => (
-                          <span key={inf.id}>
-                            <strong>{inf.label}:</strong> {inf.value}
-                          </span>
-                        ))}
+                    <div className="flex items-center gap-3.5 min-w-0">
+                      {/* Small circular worker photo (or frosted glass initials) */}
+                      <div className="relative shrink-0">
+                        <AvatarCircle
+                          name={worker.name}
+                          photo={worker.photo}
+                          sizeClass="h-14 w-14"
+                          textClass="text-lg"
+                          onClick={
+                            worker.photo
+                              ? () => setViewer({ src: worker.photo!, title: worker.name })
+                              : undefined
+                          }
+                        />
+                        <div className="no-print absolute -right-1 -bottom-1">
+                          <PhotoPicker
+                            capture="user"
+                            maxDim={280}
+                            iconOnly
+                            label={`Photo ${worker.name}`}
+                            onPhotoSelected={(url) => onUpdate({ ...worker, photo: url })}
+                            className="flex h-6 w-6 items-center justify-center rounded-full border border-white/30 bg-[#1A1D21] text-white shadow"
+                          />
+                        </div>
+                      </div>
+
+                      <div className="min-w-0">
+                        <h3 className="text-xl sm:text-2xl font-semibold text-white truncate">
+                          {worker.name}
+                        </h3>
+                        <div className="mt-0.5 flex flex-wrap gap-x-3 gap-y-0.5 text-xs text-white/65">
+                          {worker.infos.map((inf) => (
+                            <span key={inf.id}>
+                              <strong className="text-white/90">{inf.label}:</strong> {inf.value}
+                            </span>
+                          ))}
+                        </div>
                       </div>
                     </div>
 
                     <div className="flex items-center gap-2 no-print">
-                      {/* Money icon */}
                       <button
                         type="button"
                         aria-label={`Paiement ${worker.name}`}
@@ -501,12 +559,11 @@ export function OuvriersView({
                           setPayAmountInput('');
                           setMoneyWorkerId(worker.id);
                         }}
-                        className="flex min-h-[44px] min-w-[44px] items-center justify-center rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white active:scale-95 transition"
+                        className="glass-circle flex h-10 w-10 items-center justify-center rounded-full text-emerald-300"
                       >
                         <Banknote className="h-5 w-5" />
                       </button>
 
-                      {/* Individual sheet */}
                       <button
                         type="button"
                         aria-label={`Fiche ${worker.name}`}
@@ -515,43 +572,42 @@ export function OuvriersView({
                           playSound('tick');
                           setSheetWorkerId(worker.id);
                         }}
-                        className="flex min-h-[44px] min-w-[44px] items-center justify-center rounded-2xl bg-blue-600 hover:bg-blue-700 text-white active:scale-95 transition"
+                        className="glass-circle flex h-10 w-10 items-center justify-center rounded-full text-white"
                       >
-                        <FileText className="h-5 w-5" />
+                        <FileText className="h-4 w-4" />
                       </button>
 
-                      {/* Delete -> Archive */}
                       <button
                         type="button"
                         aria-label={`Archiver ${worker.name}`}
                         title="Archiver / Supprimer"
                         onClick={() => setDeleteTarget(worker)}
-                        className="flex min-h-[44px] min-w-[44px] items-center justify-center rounded-2xl text-red-600 hover:bg-red-100 dark:hover:bg-red-900/40"
+                        className="flex h-10 w-10 items-center justify-center rounded-full text-red-400 hover:bg-red-500/20"
                       >
-                        <Trash2 className="h-5 w-5" />
+                        <Trash2 className="h-4 w-4" />
                       </button>
                     </div>
                   </div>
 
                   {/* Totals */}
-                  <div className="mt-4 flex flex-wrap items-center gap-x-6 gap-y-2 text-sm sm:text-base border-y border-slate-200 dark:border-slate-700/80 py-2.5">
+                  <div className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-1.5 text-xs sm:text-sm border-y border-white/12 py-2.5 text-white/75">
                     <span>
-                      TOTAL JOURS : <strong className="font-mono tabular-nums text-emerald-700 dark:text-emerald-400">{summary.presentDays}</strong>
+                      TOTAL JOURS : <strong className="font-mono tabular-nums text-emerald-300">{summary.presentDays}</strong>
                     </span>
                     <span>
-                      TOTAL HEURES : <strong className="font-mono tabular-nums text-slate-900 dark:text-white">{summary.totalHours} h</strong>
+                      TOTAL HEURES : <strong className="font-mono tabular-nums text-white">{summary.totalHours} h</strong>
                     </span>
                     <span>
-                      Absences : <strong className="font-mono tabular-nums text-red-600 dark:text-red-400">{summary.absentDays}</strong>
+                      Absences : <strong className="font-mono tabular-nums text-red-400">{summary.absentDays}</strong>
                     </span>
                     <span>
-                      Reste : <strong className="font-mono tabular-nums">{formatMoneyDH(summary.balance)}</strong>
+                      Reste : <strong className="font-mono tabular-nums text-sky-300">{formatMoneyDH(summary.balance)}</strong>
                     </span>
                   </div>
 
                   {/* Quick Today Attendance */}
-                  <div className="mt-4">
-                    <div className="text-xs font-semibold text-slate-500 dark:text-slate-400">
+                  <div className="mt-3.5">
+                    <div className="text-xs font-medium text-white/60">
                       Pointage du {formatDateFR(activeDate)}
                     </div>
                     <div className="mt-2 flex flex-wrap gap-2">
@@ -562,14 +618,14 @@ export function OuvriersView({
                             key={opt.label}
                             type="button"
                             onClick={() => handleSetAttendance(worker, activeDate, opt.code)}
-                            className={`min-h-[44px] rounded-xl px-3.5 text-sm font-bold transition active:scale-95 ${
+                            className={`min-h-[40px] rounded-xl border px-3.5 text-xs sm:text-sm font-semibold ${
                               active
                                 ? opt.code === '0'
-                                  ? 'bg-red-600 text-white'
+                                  ? 'border-red-400 bg-red-600/85 text-white'
                                   : opt.code === ''
-                                    ? 'bg-slate-600 text-white'
-                                    : 'bg-emerald-600 text-white'
-                                : 'bg-slate-100 dark:bg-slate-800 text-slate-800 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-700'
+                                    ? 'border-white/35 bg-white/22 text-white'
+                                    : 'border-emerald-400 bg-emerald-600/85 text-white'
+                                : 'border-white/14 bg-white/8 text-white/80 hover:bg-white/14'
                             }`}
                           >
                             {opt.label}
@@ -580,9 +636,9 @@ export function OuvriersView({
                   </div>
 
                   {/* Full Monthly Calendar */}
-                  <details className="mt-4">
-                    <summary className="cursor-pointer select-none text-sm font-semibold text-amber-700 dark:text-amber-400 py-1">
-                      Ouvrir le calendrier complet ({formatMonthYearFR(year, monthIndex)})
+                  <details className="mt-4" open={mode === 'pointage'}>
+                    <summary className="cursor-pointer select-none text-xs font-semibold text-sky-300 py-1">
+                      Calendrier complet ({formatMonthYearFR(year, monthIndex)})
                     </summary>
                     <div className="mt-3 grid grid-cols-3 sm:grid-cols-5 md:grid-cols-7 gap-2">
                       {summary.days.map((d) => {
@@ -594,13 +650,13 @@ export function OuvriersView({
                             key={d.iso}
                             className={`flex flex-col rounded-xl border p-2 text-xs ${
                               isAbs
-                                ? 'border-red-400 bg-red-100 dark:bg-red-900/40'
+                                ? 'border-red-400/50 bg-red-500/18'
                                 : isPres
-                                  ? 'border-emerald-400 bg-emerald-100 dark:bg-emerald-900/40'
-                                  : 'border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900/50'
+                                  ? 'border-emerald-400/45 bg-emerald-500/16'
+                                  : 'border-white/12 bg-black/22'
                             }`}
                           >
-                            <span className="font-bold text-slate-800 dark:text-slate-100">
+                            <span className="font-semibold text-white/90">
                               {d.weekday} {d.day}
                             </span>
                             <select
@@ -608,7 +664,7 @@ export function OuvriersView({
                               onChange={(e) =>
                                 handleSetAttendance(worker, d.iso, e.target.value as AttendanceCode)
                               }
-                              className="mt-1 min-h-[34px] rounded-lg bg-white dark:bg-slate-950 px-1 font-mono text-xs font-bold text-slate-900 dark:text-white border border-slate-300 dark:border-slate-700"
+                              className="glass-input mt-1 min-h-[34px] rounded-lg px-1 font-mono text-xs font-bold"
                             >
                               {ATTENDANCE_OPTIONS.map((opt) => (
                                 <option key={opt.label} value={opt.code}>
@@ -632,12 +688,15 @@ export function OuvriersView({
       {moneyWorker && (() => {
         const s = getWorkerMonthSummary(moneyWorker, year, monthIndex);
         return (
-          <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/55 p-4 no-print">
-            <div className="w-full max-w-md rounded-3xl bg-white dark:bg-[#1a2230] p-6 shadow-2xl">
-              <div className="flex items-center justify-between">
-                <h2 className="font-display text-3xl font-bold text-slate-900 dark:text-white">
-                  Paie — {moneyWorker.name}
-                </h2>
+          <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/68 p-4 backdrop-blur-sm no-print">
+            <div className="glass-card animate-card-pop w-full max-w-md rounded-[28px] p-6 text-white">
+              <div className="flex items-center justify-between gap-2">
+                <div className="flex items-center gap-3 min-w-0">
+                  <AvatarCircle name={moneyWorker.name} photo={moneyWorker.photo} sizeClass="h-11 w-11" />
+                  <h2 className="text-xl font-semibold text-white truncate">
+                    Paie — {moneyWorker.name}
+                  </h2>
+                </div>
                 <button
                   type="button"
                   onClick={() => {
@@ -645,35 +704,33 @@ export function OuvriersView({
                     setMoneyWorkerId(null);
                   }}
                   aria-label="Fermer"
-                  className="flex h-10 w-10 items-center justify-center rounded-full bg-slate-100 dark:bg-slate-800"
+                  className="glass-circle flex h-9 w-9 shrink-0 items-center justify-center rounded-full"
                 >
-                  <X className="h-5 w-5" />
+                  <X className="h-4 w-4" />
                 </button>
               </div>
 
-              <div className="mt-4 space-y-2 text-base rounded-2xl bg-slate-50 dark:bg-slate-900 p-4">
+              <div className="mt-4 space-y-2 text-sm rounded-2xl border border-white/12 bg-black/28 p-4">
                 <div className="flex justify-between">
-                  <span className="text-slate-600 dark:text-slate-400">Salaire (infos)</span>
+                  <span className="text-white/60">Salaire (infos)</span>
                   <strong className="font-mono">{formatMoneyDH(s.dailyRate)} / jour</strong>
                 </div>
                 <div className="flex justify-between">
-                  <span className="text-slate-600 dark:text-slate-400">Heures travaillées</span>
+                  <span className="text-white/60">Heures travaillées</span>
                   <strong className="font-mono">{s.totalHours} h ({s.equivalentDays} j)</strong>
                 </div>
                 <div className="flex justify-between">
-                  <span className="text-slate-600 dark:text-slate-400">Salaire gagné</span>
+                  <span className="text-white/60">Salaire gagné</span>
                   <strong className="font-mono">{formatMoneyDH(s.earnedSalary)}</strong>
                 </div>
                 <div className="flex justify-between">
-                  <span className="text-slate-600 dark:text-slate-400">Payé ce mois</span>
+                  <span className="text-white/60">Payé ce mois</span>
                   <strong className="font-mono">- {formatMoneyDH(s.paidThisMonth)}</strong>
                 </div>
               </div>
 
               <div className="mt-4">
-                <label className="text-sm font-bold text-slate-700 dark:text-slate-300">
-                  Avance (DH)
-                </label>
+                <label className="text-xs font-semibold text-white/75">Avance (DH)</label>
                 <input
                   type="number"
                   step="any"
@@ -685,18 +742,18 @@ export function OuvriersView({
                       avance: Math.max(0, Number(e.target.value.replace(',', '.')) || 0),
                     })
                   }
-                  className="mt-1 min-h-[48px] w-full rounded-2xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 px-4 font-mono text-xl font-bold"
+                  className="glass-input mt-1 min-h-[46px] w-full rounded-2xl px-4 font-mono text-xl font-bold"
                 />
               </div>
 
               <div
-                className={`mt-4 rounded-2xl p-4 flex items-center justify-between ${
+                className={`mt-4 rounded-2xl border p-4 flex items-center justify-between ${
                   s.balance < 0
-                    ? 'bg-red-100 dark:bg-red-900/40 text-red-900 dark:text-red-200'
-                    : 'bg-emerald-100 dark:bg-emerald-900/40 text-emerald-900 dark:text-emerald-200'
+                    ? 'border-red-400/50 bg-red-500/18 text-red-200'
+                    : 'border-emerald-400/45 bg-emerald-500/16 text-emerald-200'
                 }`}
               >
-                <span className="font-bold">
+                <span className="text-sm font-semibold">
                   {s.balance < 0 ? 'Déjà donné en plus' : 'Reste à payer'}
                 </span>
                 <span className="font-mono text-2xl font-bold">
@@ -712,12 +769,12 @@ export function OuvriersView({
                   placeholder="Montant à payer (DH)"
                   value={payAmountInput}
                   onChange={(e) => setPayAmountInput(e.target.value)}
-                  className="min-h-[48px] flex-1 rounded-2xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 px-4 font-mono text-base"
+                  className="glass-input min-h-[48px] flex-1 rounded-2xl px-4 font-mono text-base"
                 />
                 <button
                   type="button"
                   onClick={() => handlePayWorker(moneyWorker)}
-                  className="min-h-[48px] rounded-2xl bg-emerald-600 hover:bg-emerald-700 px-5 font-bold text-white whitespace-nowrap"
+                  className="min-h-[48px] rounded-2xl border border-white/30 bg-white/20 hover:bg-white/28 px-5 text-sm font-semibold text-white whitespace-nowrap"
                 >
                   Payer
                 </button>
@@ -727,6 +784,7 @@ export function OuvriersView({
         );
       })()}
 
+      <ImageViewerModal src={viewer?.src ?? null} title={viewer?.title} onClose={() => setViewer(null)} />
       <ConfirmDialog
         open={!!deleteTarget}
         title="Archiver l'ouvrier ?"

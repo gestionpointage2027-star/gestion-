@@ -49,15 +49,14 @@ export function FactureView({
   };
 
   return (
-    <div className="fixed inset-0 z-50 overflow-y-auto bg-slate-200 dark:bg-[#0f141c] p-3 sm:p-6">
-      <div className="mx-auto max-w-3xl">
-        {/* Optional Shop Header Setup (saved once, reused on every future facture) */}
+    <div className="iron-bg fixed inset-0 z-50 overflow-y-auto p-3 sm:p-6">
+      <div className="mx-auto max-w-3xl animate-page-in">
         {editingCompany && (
           <form
             onSubmit={handleSaveCompany}
-            className="no-print mb-4 rounded-3xl bg-white dark:bg-[#1a2230] p-5 shadow-md border border-amber-300 dark:border-amber-700"
+            className="no-print glass-card mb-4 rounded-[28px] p-5 text-white"
           >
-            <h2 className="font-display text-2xl font-bold text-slate-900 dark:text-white">
+            <h2 className="text-lg font-semibold text-white">
               Informations de l'entreprise (enregistrées pour les prochaines factures)
             </h2>
             <div className="mt-3 grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -66,28 +65,28 @@ export function FactureView({
                 placeholder="Nom de l'entreprise"
                 value={draft.name}
                 onChange={(e) => setDraft({ ...draft, name: e.target.value })}
-                className="min-h-[46px] rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 px-3 text-base"
+                className="glass-input min-h-[44px] rounded-xl px-3 text-sm"
               />
               <input
                 type="tel"
                 placeholder="Téléphone"
                 value={draft.phone}
                 onChange={(e) => setDraft({ ...draft, phone: e.target.value })}
-                className="min-h-[46px] rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 px-3 text-base"
+                className="glass-input min-h-[44px] rounded-xl px-3 text-sm"
               />
               <input
                 type="text"
                 placeholder="Adresse"
                 value={draft.address}
                 onChange={(e) => setDraft({ ...draft, address: e.target.value })}
-                className="min-h-[46px] rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 px-3 text-base"
+                className="glass-input min-h-[44px] rounded-xl px-3 text-sm"
               />
               <input
                 type="email"
                 placeholder="Email"
                 value={draft.email}
                 onChange={(e) => setDraft({ ...draft, email: e.target.value })}
-                className="min-h-[46px] rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 px-3 text-base"
+                className="glass-input min-h-[44px] rounded-xl px-3 text-sm"
               />
             </div>
             <div className="mt-3 flex justify-end gap-2">
@@ -97,13 +96,13 @@ export function FactureView({
                   playSound('back');
                   setEditingCompany(false);
                 }}
-                className="min-h-[44px] rounded-xl bg-slate-100 dark:bg-slate-800 px-4 text-sm font-semibold"
+                className="min-h-[42px] rounded-xl border border-white/15 bg-white/8 px-4 text-xs font-semibold text-white"
               >
                 Plus tard
               </button>
               <button
                 type="submit"
-                className="min-h-[44px] rounded-xl bg-emerald-600 hover:bg-emerald-700 px-5 text-sm font-bold text-white"
+                className="min-h-[42px] rounded-xl border border-white/30 bg-white/20 px-5 text-xs font-semibold text-white"
               >
                 Enregistrer
               </button>
@@ -111,13 +110,12 @@ export function FactureView({
           </form>
         )}
 
-        {/* Clean Printable FACTURE Sheet — NO photos inside */}
-        <article className="print-sheet rounded-2xl bg-white text-black p-6 sm:p-10 shadow-xl border border-slate-300">
-          {/* Header */}
+        {/* Clean Printable FACTURE Sheet — crisp black-on-white, NO photos inside */}
+        <article className="print-sheet rounded-2xl bg-white text-black p-6 sm:p-10 shadow-2xl border border-white/30">
           <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4 border-b-2 border-black pb-5">
             <div>
               <div className="flex items-center gap-2">
-                <h1 className="font-display text-4xl font-bold tracking-tight text-black">
+                <h1 className="text-3xl sm:text-4xl font-bold tracking-tight text-black">
                   {company.name || 'FOUR EL-MASSIRA'}
                 </h1>
                 <button
@@ -127,7 +125,7 @@ export function FactureView({
                     setEditingCompany(true);
                   }}
                   aria-label="Modifier les infos de l'entreprise"
-                  className="no-print flex h-8 w-8 items-center justify-center rounded-lg bg-slate-100 text-slate-700 hover:bg-slate-200"
+                  className="no-print flex h-8 w-8 items-center justify-center rounded-lg bg-slate-200 text-slate-900"
                 >
                   <Edit3 className="h-4 w-4" />
                 </button>
@@ -138,7 +136,7 @@ export function FactureView({
             </div>
 
             <div className="sm:text-right">
-              <div className="font-display text-3xl font-bold text-black">
+              <div className="text-3xl font-bold text-black">
                 FACTURE N° {invoice.number}
               </div>
               <div className="mt-1 text-sm text-neutral-700">
@@ -153,7 +151,6 @@ export function FactureView({
             </div>
           </div>
 
-          {/* Client Box */}
           <div className="mt-6 border-[1.5px] border-black p-4">
             <div className="text-xs font-bold tracking-wide text-neutral-600">FACTURÉ À :</div>
             <div className="mt-1 text-2xl font-bold text-black">{invoice.clientName}</div>
@@ -162,7 +159,6 @@ export function FactureView({
             )}
           </div>
 
-          {/* Clean Items Table */}
           <div className="mt-6 overflow-x-auto">
             <table className="w-full border-collapse text-sm sm:text-base">
               <thead>
@@ -202,7 +198,6 @@ export function FactureView({
             </table>
           </div>
 
-          {/* Totals Box */}
           <div className="mt-6 ml-auto w-full sm:max-w-sm border-[1.5px] border-black p-4 space-y-2 text-base">
             <div className="flex justify-between">
               <span>Montant de la facture</span>
@@ -230,7 +225,6 @@ export function FactureView({
             </div>
           </div>
 
-          {/* Signature Black Frame */}
           <div className="mt-8 grid grid-cols-2 border-2 border-black print-break-inside-avoid">
             <div className="min-h-[120px] p-3 text-sm font-bold text-black">
               Signature de l'entreprise
@@ -249,7 +243,7 @@ export function FactureView({
               playSound('print');
               window.print();
             }}
-            className="inline-flex min-h-[52px] items-center justify-center gap-2 rounded-2xl bg-blue-600 hover:bg-blue-700 px-7 text-lg font-bold text-white shadow-md active:scale-95 transition"
+            className="inline-flex min-h-[50px] items-center justify-center gap-2 rounded-full bg-blue-600 hover:bg-blue-700 px-7 text-base font-bold text-white shadow-lg"
           >
             <Printer className="h-5 w-5" />
             <span>Imprimer</span>
@@ -258,7 +252,7 @@ export function FactureView({
           <button
             type="button"
             onClick={handleDownload}
-            className="inline-flex min-h-[52px] items-center justify-center gap-2 rounded-2xl bg-slate-800 hover:bg-slate-900 px-7 text-lg font-bold text-white shadow-md active:scale-95 transition"
+            className="glass-circle inline-flex min-h-[50px] items-center justify-center gap-2 rounded-full px-7 text-base font-semibold text-white"
           >
             <Download className="h-5 w-5" />
             <span>Télécharger</span>
@@ -270,7 +264,7 @@ export function FactureView({
               playSound('tick');
               onClose();
             }}
-            className="inline-flex min-h-[52px] items-center justify-center gap-2 rounded-2xl bg-white dark:bg-[#1a2230] px-7 text-lg font-bold text-slate-900 dark:text-white shadow-md border border-slate-300 dark:border-slate-700 active:scale-95 transition"
+            className="inline-flex min-h-[50px] items-center justify-center gap-2 rounded-full border border-white/22 bg-white/10 hover:bg-white/16 px-7 text-base font-semibold text-white backdrop-blur-md"
           >
             <X className="h-5 w-5" />
             <span>Fermer</span>

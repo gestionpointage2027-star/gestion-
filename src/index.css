@@ -2,9 +2,16 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 @theme {
-  --font-display: "DIN Condensed", "Roboto Condensed", "Arial Narrow", "Trebuchet MS", system-ui, sans-serif;
+  --font-display: "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
   --font-body: "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
   --font-mono: ui-monospace, "SFMono-Regular", Menlo, Monaco, Consolas, monospace;
+
+  --color-iron: #1A1D21;
+  --color-iron-deep: #14171A;
+  --color-iron-mid: #23272D;
+  --color-iron-soft: #2E343C;
+  --color-glass-ice: #38BDF8;
+  --color-glass-silver: #CBD5E1;
 }
 
 @layer base {
@@ -12,53 +19,283 @@
     font-family: var(--font-body);
     -webkit-tap-highlight-color: transparent;
     scroll-behavior: smooth;
+    color-scheme: dark;
+  }
+
+  html.light-steel {
+    color-scheme: light;
   }
 
   body {
-    @apply bg-[#eef1f5] text-slate-900 dark:bg-[#0f141c] dark:text-slate-100 antialiased selection:bg-amber-200 dark:selection:bg-amber-700;
+    background-color: #1A1D21;
+    color: #F4F7FA;
+    font-family: var(--font-body);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
     overscroll-behavior-y: contain;
   }
 
-  h1, h2, h3, .font-display {
+  h1, h2, h3, h4, .font-display {
     font-family: var(--font-display);
   }
 }
 
-/* Light & Dark Neumorphic Keypad Surfaces */
-.neu-surface {
-  background: #eef1f5;
-  box-shadow: 9px 9px 20px #cdd3dc, -9px -9px 20px #ffffff;
-}
-.dark .neu-surface {
-  background: #161d28;
-  box-shadow: 8px 8px 18px #0a0e14, -8px -8px 18px #222c3c;
-}
-
-.neu-key {
-  background: #eef1f5;
-  box-shadow: 6px 6px 14px #cfd5de, -6px -6px 14px #ffffff;
-  transition: transform 110ms cubic-bezier(0.16, 1, 0.3, 1), box-shadow 110ms cubic-bezier(0.16, 1, 0.3, 1);
-}
-.neu-key:active {
-  transform: scale(0.94);
-  box-shadow: inset 4px 4px 9px #cfd5de, inset -4px -4px 9px #ffffff;
-}
-.dark .neu-key {
-  background: #1a2230;
-  box-shadow: 6px 6px 14px #0b0f15, -6px -6px 14px #253042;
-}
-.dark .neu-key:active {
-  transform: scale(0.94);
-  box-shadow: inset 4px 4px 9px #0b0f15, inset -4px -4px 9px #253042;
+/* Brushed Dark Iron Metal Background (offline pure CSS, zero external images) */
+.iron-bg {
+  background-color: #1A1D21;
+  background-image:
+    radial-gradient(ellipse 90% 55% at 15% 8%, rgba(186, 204, 224, 0.14) 0%, rgba(26, 29, 33, 0) 62%),
+    radial-gradient(ellipse 75% 50% at 88% 72%, rgba(148, 163, 184, 0.10) 0%, rgba(26, 29, 33, 0) 60%),
+    radial-gradient(ellipse 65% 42% at 22% 86%, rgba(100, 130, 165, 0.13) 0%, rgba(26, 29, 33, 0) 58%),
+    repeating-linear-gradient(
+      118deg,
+      rgba(255, 255, 255, 0.018) 0px,
+      rgba(255, 255, 255, 0.018) 1px,
+      rgba(0, 0, 0, 0.03) 1px,
+      rgba(0, 0, 0, 0.03) 3px
+    ),
+    repeating-linear-gradient(
+      118deg,
+      rgba(255, 255, 255, 0.008) 0px,
+      rgba(255, 255, 255, 0.008) 2px,
+      transparent 2px,
+      transparent 7px
+    ),
+    linear-gradient(155deg, #252A30 0%, #1A1D21 44%, #15181C 100%);
+  background-attachment: fixed;
 }
 
-.neu-inset {
-  background: #e9edf2;
-  box-shadow: inset 4px 4px 9px #cfd5de, inset -4px -4px 9px #ffffff;
+/* Cool subtle brushed arc lines overlay (matching reference metal texture) */
+.iron-arcs {
+  pointer-events: none;
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
 }
-.dark .neu-inset {
-  background: #121822;
-  box-shadow: inset 4px 4px 9px #090c11, inset -4px -4px 9px #1d2635;
+
+/* Frosted Glassmorphism Card */
+.glass-card {
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(
+    145deg,
+    rgba(255, 255, 255, 0.115) 0%,
+    rgba(255, 255, 255, 0.045) 55%,
+    rgba(195, 210, 228, 0.065) 100%
+  );
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.24),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.05),
+    0 14px 36px -14px rgba(0, 0, 0, 0.72);
+}
+
+/* Subtle interactive glass tile elevation */
+.glass-tile {
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(
+    152deg,
+    rgba(255, 255, 255, 0.13) 0%,
+    rgba(210, 220, 232, 0.05) 48%,
+    rgba(170, 185, 205, 0.08) 100%
+  );
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid rgba(255, 255, 255, 0.20);
+  box-shadow:
+    inset 0 1px 1px rgba(255, 255, 255, 0.30),
+    inset 0 -1px 1px rgba(0, 0, 0, 0.20),
+    0 18px 34px -16px rgba(0, 0, 0, 0.80);
+  transition: transform 180ms cubic-bezier(0.16, 1, 0.3, 1), border-color 180ms ease, background-color 180ms ease;
+}
+
+.glass-tile:hover {
+  border-color: rgba(255, 255, 255, 0.32);
+}
+
+.glass-tile:active {
+  transform: scale(0.95);
+}
+
+/* Glass Circular Icon Container */
+.glass-circle {
+  background: radial-gradient(
+    circle at 30% 25%,
+    rgba(255, 255, 255, 0.22) 0%,
+    rgba(203, 213, 225, 0.09) 55%,
+    rgba(26, 29, 33, 0.25) 100%
+  );
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  box-shadow:
+    inset 0 1px 2px rgba(255, 255, 255, 0.32),
+    0 8px 22px -8px rgba(0, 0, 0, 0.65);
+}
+
+/* Floating Glassmorphism Pill Bottom Navigation */
+.glass-pill {
+  background: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.13) 0%,
+    rgba(30, 35, 42, 0.62) 100%
+  );
+  backdrop-filter: blur(24px);
+  -webkit-backdrop-filter: blur(24px);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  box-shadow:
+    inset 0 1px 1px rgba(255, 255, 255, 0.26),
+    0 18px 42px -12px rgba(0, 0, 0, 0.85);
+}
+
+/* Glass Input Field */
+.glass-input {
+  background: rgba(18, 21, 26, 0.56);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  color: #F4F7FA;
+  transition: border-color 150ms ease, background-color 150ms ease;
+}
+.glass-input::placeholder {
+  color: rgba(203, 213, 225, 0.50);
+}
+.glass-input:focus {
+  outline: none;
+  border-color: rgba(255, 255, 255, 0.42);
+  background: rgba(24, 28, 34, 0.72);
+}
+
+/* Glass Keypad Button (Login) */
+.glass-key {
+  background: linear-gradient(
+    145deg,
+    rgba(255, 255, 255, 0.14) 0%,
+    rgba(255, 255, 255, 0.04) 100%
+  );
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid rgba(255, 255, 255, 0.20);
+  box-shadow:
+    inset 0 1px 1px rgba(255, 255, 255, 0.28),
+    0 10px 24px -10px rgba(0, 0, 0, 0.78);
+  transition: transform 130ms cubic-bezier(0.16, 1, 0.3, 1), background-color 130ms ease, border-color 130ms ease;
+}
+.glass-key:active {
+  transform: scale(0.90);
+  background: rgba(255, 255, 255, 0.22);
+  border-color: rgba(255, 255, 255, 0.42);
+}
+
+.glass-inset {
+  background: rgba(12, 15, 19, 0.55);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.65);
+}
+
+/* Tactile button scale feedback */
+button, .btn-press {
+  transition: transform 140ms cubic-bezier(0.16, 1, 0.3, 1), background-color 160ms ease, border-color 160ms ease, opacity 160ms ease, box-shadow 160ms ease;
+}
+button:active:not(:disabled), .btn-press:active {
+  transform: scale(0.95);
+}
+
+/* Glass Shine Sweep Effect */
+@keyframes glassShineSweep {
+  0% {
+    transform: translateX(-140%) skewX(-22deg);
+    opacity: 0;
+  }
+  18% {
+    opacity: 0.75;
+  }
+  65% {
+    opacity: 0.35;
+  }
+  100% {
+    transform: translateX(260%) skewX(-22deg);
+    opacity: 0;
+  }
+}
+
+.glass-shine::after {
+  content: "";
+  position: absolute;
+  top: -20%;
+  left: -30%;
+  width: 48%;
+  height: 140%;
+  pointer-events: none;
+  background: linear-gradient(
+    90deg,
+    rgba(255, 255, 255, 0) 0%,
+    rgba(255, 255, 255, 0.20) 50%,
+    rgba(255, 255, 255, 0) 100%
+  );
+  transform: translateX(-140%) skewX(-22deg);
+  animation: glassShineSweep 3.8s cubic-bezier(0.22, 1, 0.36, 1) 0.35s 1 forwards;
+}
+
+.glass-shine:hover::after,
+.glass-shine:active::after {
+  animation: glassShineSweep 950ms cubic-bezier(0.22, 1, 0.36, 1) 1 forwards;
+}
+
+/* Cards Pop With Scale */
+@keyframes cardPopScale {
+  0% {
+    opacity: 0;
+    transform: scale(0.86) translateY(14px);
+  }
+  68% {
+    opacity: 1;
+    transform: scale(1.02) translateY(-1px);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+.animate-card-pop {
+  opacity: 0;
+  animation: cardPopScale 420ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+/* Page Slide Transition */
+@keyframes pageSlideRight {
+  0% {
+    opacity: 0;
+    transform: translateX(28px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+.animate-page-in {
+  animation: pageSlideRight 280ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+/* Toast Pop */
+@keyframes toastPop {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, -14px) scale(0.92);
+  }
+  15%, 82% {
+    opacity: 1;
+    transform: translate(-50%, 0) scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -8px) scale(0.96);
+  }
+}
+.animate-toast-pop {
+  animation: toastPop 1650ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
 
 /* Login Error Shake */
@@ -93,40 +330,74 @@
   animation: truckBounce 220ms ease-in-out infinite;
 }
 
-/* Respect reduced motion */
+/* Subtle metallic contrast adjustment for optional alternate iron shade */
+html.light-steel .iron-bg {
+  background-color: #2C323B;
+  background-image:
+    radial-gradient(ellipse 90% 55% at 15% 8%, rgba(226, 234, 245, 0.22) 0%, rgba(44, 50, 59, 0) 62%),
+    radial-gradient(ellipse 75% 50% at 88% 72%, rgba(203, 213, 225, 0.16) 0%, rgba(44, 50, 59, 0) 60%),
+    repeating-linear-gradient(
+      118deg,
+      rgba(255, 255, 255, 0.03) 0px,
+      rgba(255, 255, 255, 0.03) 1px,
+      rgba(0, 0, 0, 0.025) 1px,
+      rgba(0, 0, 0, 0.025) 3px
+    ),
+    linear-gradient(155deg, #3A424D 0%, #2C323B 46%, #22272E 100%);
+}
+
 @media (prefers-reduced-motion: reduce) {
   .animate-shake,
   .animate-truck-drive,
-  .animate-truck-bounce {
+  .animate-truck-bounce,
+  .animate-card-pop,
+  .animate-page-in,
+  .animate-toast-pop,
+  .glass-shine::after {
     animation-duration: 1ms !important;
+    animation-delay: 0ms !important;
   }
 }
 
-/* Print Layout — Crisp Clean A4 Paper */
+/* Select options readability on dark iron */
+select option {
+  background-color: #1A1D21;
+  color: #F4F7FA;
+}
+
+/* Print Layout — Crisp Clean A4 Black-on-White Paper */
 @media print {
   @page {
     size: A4 portrait;
     margin: 12mm;
   }
-  html, body {
+  html, body, .iron-bg {
     background: #ffffff !important;
+    background-image: none !important;
     color: #000000 !important;
   }
+  .iron-arcs,
   .no-print {
     display: none !important;
   }
   .print-only {
     display: block !important;
   }
-  .print-sheet {
+  .print-sheet,
+  .print-sheet * {
+    color: #000000 !important;
+    border-color: #000000 !important;
     box-shadow: none !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+  }
+  .print-sheet {
+    background: #ffffff !important;
     border: none !important;
     margin: 0 !important;
     padding: 0 !important;
     width: 100% !important;
     max-width: 100% !important;
-    background: #ffffff !important;
-    color: #000000 !important;
   }
   .print-break-inside-avoid {
     break-inside: avoid;
@@ -134,7 +405,6 @@
   }
 }
 
-/* Clean scrollbars */
 ::-webkit-scrollbar {
   width: 6px;
   height: 6px;
@@ -143,6 +413,6 @@
   background: transparent;
 }
 ::-webkit-scrollbar-thumb {
-  background: rgba(100, 116, 139, 0.35);
+  background: rgba(203, 213, 225, 0.28);
   border-radius: 9999px;
 }

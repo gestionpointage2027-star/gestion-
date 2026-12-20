@@ -61,7 +61,7 @@ export function PhotoPicker({
         title={label}
         className={
           className ||
-          'inline-flex min-h-[44px] min-w-[44px] items-center justify-center gap-2 rounded-2xl bg-slate-900 dark:bg-amber-600 px-4 py-2 text-sm font-semibold text-white active:scale-95 transition whitespace-nowrap'
+          'inline-flex min-h-[44px] min-w-[44px] items-center justify-center gap-2 rounded-full border border-white/22 bg-white/12 hover:bg-white/20 px-4 py-2 text-sm font-semibold text-white active:scale-95 transition whitespace-nowrap backdrop-blur-md'
         }
       >
         <Camera className={iconOnly ? 'h-5 w-5' : 'h-5 w-5 shrink-0'} />

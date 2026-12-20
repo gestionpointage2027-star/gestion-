@@ -31,21 +31,21 @@ export function ConfirmDialog({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/55 p-4 backdrop-blur-xs no-print"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/68 p-4 backdrop-blur-sm no-print"
       role="alertdialog"
       aria-modal="true"
       aria-labelledby="confirm-title"
     >
-      <div className="w-full max-w-sm rounded-3xl bg-white dark:bg-[#1a2230] p-6 shadow-2xl border border-slate-200 dark:border-slate-700">
-        <div className="flex items-center gap-3 text-amber-600 dark:text-amber-400">
-          <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-amber-100 dark:bg-amber-900/40">
+      <div className="glass-card w-full max-w-sm rounded-[28px] p-6 animate-card-pop text-white">
+        <div className="flex items-center gap-3">
+          <div className="glass-circle flex h-12 w-12 shrink-0 items-center justify-center rounded-full text-amber-300">
             <AlertTriangle className="h-6 w-6" />
           </div>
-          <h3 id="confirm-title" className="font-display text-3xl font-bold tracking-tight text-slate-900 dark:text-white">
+          <h3 id="confirm-title" className="text-xl font-semibold tracking-tight text-white">
             {title}
           </h3>
         </div>
-        <p className="mt-4 text-base text-slate-700 dark:text-slate-200 leading-relaxed">
+        <p className="mt-4 text-sm sm:text-base text-white/80 leading-relaxed">
           {message}
         </p>
         <div className="mt-6 grid grid-cols-2 gap-3">
@@ -55,7 +55,7 @@ export function ConfirmDialog({
               playSound('back');
               onCancel();
             }}
-            className="min-h-[48px] rounded-2xl bg-slate-100 dark:bg-slate-800 px-4 py-3 text-base font-semibold text-slate-800 dark:text-slate-100 active:scale-95 transition-transform whitespace-nowrap"
+            className="min-h-[48px] rounded-2xl border border-white/18 bg-white/10 hover:bg-white/16 px-4 py-3 text-sm font-semibold text-white whitespace-nowrap"
           >
             {cancelLabel}
           </button>
@@ -65,7 +65,7 @@ export function ConfirmDialog({
               playSound('delete');
               onConfirm();
             }}
-            className="min-h-[48px] rounded-2xl bg-red-600 hover:bg-red-700 px-4 py-3 text-base font-semibold text-white active:scale-95 transition-transform whitespace-nowrap"
+            className="min-h-[48px] rounded-2xl border border-red-400/40 bg-red-600/85 hover:bg-red-600 px-4 py-3 text-sm font-semibold text-white whitespace-nowrap"
           >
             {confirmLabel}
           </button>

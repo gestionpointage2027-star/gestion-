@@ -12,7 +12,7 @@ export function ImageViewerModal({ src, title, onClose }: ImageViewerModalProps)
 
   return (
     <div
-      className="fixed inset-0 z-50 flex flex-col items-center justify-center bg-black/90 p-4 no-print"
+      className="fixed inset-0 z-50 flex flex-col items-center justify-center bg-black/92 p-4 backdrop-blur-md no-print"
       onClick={() => {
         playSound('tick');
         onClose();
@@ -26,19 +26,19 @@ export function ImageViewerModal({ src, title, onClose }: ImageViewerModalProps)
           playSound('tick');
           onClose();
         }}
-        className="absolute top-4 right-4 flex h-12 w-12 items-center justify-center rounded-full bg-white/15 text-white hover:bg-white/25 active:scale-95 transition"
+        className="glass-circle absolute top-4 right-4 flex h-12 w-12 items-center justify-center rounded-full text-white"
       >
-        <X className="h-7 w-7" />
+        <X className="h-6 w-6" />
       </button>
       <img
         src={src}
         alt={title || 'Photo'}
         referrerPolicy="no-referrer"
         onClick={(e) => e.stopPropagation()}
-        className="max-h-[78vh] max-w-full rounded-2xl object-contain shadow-2xl"
+        className="max-h-[78vh] max-w-full rounded-2xl border border-white/20 object-contain shadow-2xl"
       />
       {title && (
-        <div className="mt-4 font-display text-2xl font-bold text-white text-center">
+        <div className="mt-4 text-lg font-semibold tracking-wide text-white text-center">
           {title}
         </div>
       )}

@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react';
 import type { AppData } from '../types';
 import { SubPageHeader } from './SubPageHeader';
 import { PrintDownloadBar } from './PrintDownloadBar';
+import { LottieState } from './LottieState';
 import { addDaysISO, formatDateFR, formatMoneyDH } from '../utils/date';
 import { buildStatsHtml, downloadTextFile } from '../utils/export';
 import { playSound } from '../utils/sounds';
@@ -40,7 +41,6 @@ export function StatsView({ data, onBack }: StatsViewProps) {
 
     const profit = Math.round((salesTotal - workerPaid) * 100) / 100;
 
-    // Daily bar series
     const dailyMap = new Map<string, number>();
     for (let i = 0; i < daysCount; i++) {
       dailyMap.set(addDaysISO(startDate, i), 0);
@@ -55,7 +55,6 @@ export function StatsView({ data, onBack }: StatsViewProps) {
     }));
     const maxDaily = Math.max(1, ...dailySeries.map((d) => d.value));
 
-    // Per-model ranking (highest sold first)
     const modelMap = new Map<string, { name: string; qty: number; revenue: number; byDay: Map<string, number> }>();
     for (const inv of filteredInvoices) {
       for (const line of inv.lines) {
@@ -113,7 +112,7 @@ export function StatsView({ data, onBack }: StatsViewProps) {
   };
 
   return (
-    <div className="min-h-screen bg-[#eef1f5] dark:bg-[#0f141c] pb-20">
+    <div className="iron-bg min-h-screen pb-28 text-white">
       <SubPageHeader
         title="STATS"
         subtitle={`${formatDateFR(startDate)} — ${formatDateFR(today)}`}
@@ -122,8 +121,7 @@ export function StatsView({ data, onBack }: StatsViewProps) {
       />
 
       <div className="mx-auto max-w-5xl px-4 sm:px-6 py-5 print-sheet">
-        {/* Period Switcher */}
-        <div className="grid grid-cols-3 gap-2 rounded-2xl bg-white dark:bg-[#1a2230] p-1.5 shadow-sm no-print">
+        <div className="glass-card grid grid-cols-3 gap-1.5 rounded-full p-1.5 no-print">
           {(
             [
               { key: '7', label: 'Semaine' },
@@ -138,10 +136,10 @@ export function StatsView({ data, onBack }: StatsViewProps) {
                 playSound('tick');
                 setPeriod(tab.key);
               }}
-              className={`min-h-[46px] rounded-xl text-sm sm:text-base font-bold transition ${
+              className={`min-h-[42px] rounded-full text-xs sm:text-sm font-semibold transition ${
                 period === tab.key
-                  ? 'bg-slate-900 dark:bg-amber-600 text-white'
-                  : 'text-slate-600 dark:text-slate-300'
+                  ? 'border border-white/25 bg-white/18 text-white'
+                  : 'border border-transparent text-white/60'
               }`}
             >
               {tab.label}
@@ -149,33 +147,30 @@ export function StatsView({ data, onBack }: StatsViewProps) {
           ))}
         </div>
 
-        {/* Summary KPI Strip */}
         <div className="mt-5 grid grid-cols-2 lg:grid-cols-4 gap-3">
-          <div className="rounded-2xl bg-white dark:bg-[#1a2230] p-4 shadow-sm">
-            <div className="text-xs sm:text-sm text-slate-500 dark:text-slate-400">Ventes ({periodLabel})</div>
-            <div className="mt-1 font-mono tabular-nums text-xl sm:text-2xl font-bold text-slate-900 dark:text-white">
+          <div className="glass-card glass-shine animate-card-pop rounded-2xl p-4" style={{ animationDelay: '30ms' }}>
+            <div className="text-xs text-white/60">Ventes ({periodLabel})</div>
+            <div className="mt-1 font-mono tabular-nums text-xl sm:text-2xl font-bold text-white">
               {formatMoneyDH(computed.salesTotal)}
             </div>
           </div>
-          <div className="rounded-2xl bg-white dark:bg-[#1a2230] p-4 shadow-sm">
-            <div className="text-xs sm:text-sm text-slate-500 dark:text-slate-400">Payé ouvriers</div>
-            <div className="mt-1 font-mono tabular-nums text-xl sm:text-2xl font-bold text-amber-700 dark:text-amber-400">
+          <div className="glass-card glass-shine animate-card-pop rounded-2xl p-4" style={{ animationDelay: '80ms' }}>
+            <div className="text-xs text-white/60">Payé ouvriers</div>
+            <div className="mt-1 font-mono tabular-nums text-xl sm:text-2xl font-bold text-sky-300">
               {formatMoneyDH(computed.workerPaid)}
             </div>
           </div>
-          <div className="rounded-2xl bg-white dark:bg-[#1a2230] p-4 shadow-sm">
-            <div className="text-xs sm:text-sm text-slate-500 dark:text-slate-400">Reste clients (total)</div>
-            <div className="mt-1 font-mono tabular-nums text-xl sm:text-2xl font-bold text-red-600 dark:text-red-400">
+          <div className="glass-card glass-shine animate-card-pop rounded-2xl p-4" style={{ animationDelay: '130ms' }}>
+            <div className="text-xs text-white/60">Reste clients</div>
+            <div className="mt-1 font-mono tabular-nums text-xl sm:text-2xl font-bold text-red-400">
               {formatMoneyDH(computed.clientDebtTotal)}
             </div>
           </div>
-          <div className="rounded-2xl bg-white dark:bg-[#1a2230] p-4 shadow-sm">
-            <div className="text-xs sm:text-sm text-slate-500 dark:text-slate-400">Bénéfice estimé</div>
+          <div className="glass-card glass-shine animate-card-pop rounded-2xl p-4" style={{ animationDelay: '180ms' }}>
+            <div className="text-xs text-white/60">Bénéfice estimé</div>
             <div
               className={`mt-1 font-mono tabular-nums text-xl sm:text-2xl font-bold ${
-                computed.profit >= 0
-                  ? 'text-emerald-700 dark:text-emerald-400'
-                  : 'text-red-600 dark:text-red-400'
+                computed.profit >= 0 ? 'text-emerald-300' : 'text-red-400'
               }`}
             >
               {formatMoneyDH(computed.profit)}
@@ -183,13 +178,12 @@ export function StatsView({ data, onBack }: StatsViewProps) {
           </div>
         </div>
 
-        {/* Main Offline SVG Bar Chart */}
-        <section className="mt-5 rounded-3xl bg-white dark:bg-[#1a2230] p-5 shadow-sm print-break-inside-avoid">
+        <section className="glass-card animate-card-pop mt-5 rounded-[28px] p-5 print-break-inside-avoid" style={{ animationDelay: '220ms' }}>
           <div className="flex items-center justify-between gap-2">
-            <h2 className="font-display text-2xl sm:text-3xl font-bold text-slate-900 dark:text-white">
+            <h2 className="text-lg sm:text-xl font-semibold text-white">
               Évolution des ventes (DH)
             </h2>
-            <span className="text-sm font-mono text-slate-500 dark:text-slate-400">
+            <span className="text-xs font-mono text-sky-300">
               {computed.invoiceCount} facture(s)
             </span>
           </div>
@@ -216,7 +210,13 @@ export function StatsView({ data, onBack }: StatsViewProps) {
                       width={barW}
                       height={h}
                       rx="5"
-                      fill={pt.value > 0 ? '#d97706' : '#cbd5e1'}
+                      fill={
+                        pt.value > 0
+                          ? idx % 2 === 0
+                            ? '#38BDF8'
+                            : '#E2E8F0'
+                          : 'rgba(255,255,255,0.14)'
+                      }
                     />
                     {pt.value > 0 && computed.dailySeries.length <= 14 && (
                       <text
@@ -224,8 +224,7 @@ export function StatsView({ data, onBack }: StatsViewProps) {
                         y={y - 5}
                         textAnchor="middle"
                         fontSize="10"
-                        fill="currentColor"
-                        className="fill-slate-700 dark:fill-slate-300 font-mono"
+                        className="fill-white font-mono"
                       >
                         {Math.round(pt.value)}
                       </text>
@@ -236,7 +235,7 @@ export function StatsView({ data, onBack }: StatsViewProps) {
                         y="168"
                         textAnchor="middle"
                         fontSize="10"
-                        className="fill-slate-500 dark:fill-slate-400 font-mono"
+                        className="fill-white/60 font-mono"
                       >
                         {pt.label}
                       </text>
@@ -248,16 +247,18 @@ export function StatsView({ data, onBack }: StatsViewProps) {
           </div>
         </section>
 
-        {/* Ranked Models with Individual Charts */}
-        <section className="mt-5 rounded-3xl bg-white dark:bg-[#1a2230] p-5 shadow-sm">
-          <h2 className="font-display text-2xl sm:text-3xl font-bold text-slate-900 dark:text-white">
-            Classement des modèles (du plus vendu au moins vendu)
+        <section className="glass-card animate-card-pop mt-5 rounded-[28px] p-5" style={{ animationDelay: '270ms' }}>
+          <h2 className="text-lg sm:text-xl font-semibold text-white">
+            Classement des modèles
           </h2>
 
           {computed.ranking.length === 0 ? (
-            <p className="mt-4 text-base text-slate-500 dark:text-slate-400">
-              Aucune vente enregistrée sur cette période.
-            </p>
+            <div className="py-6 text-center">
+              <LottieState kind="empty" size={84} />
+              <p className="mt-2 text-sm text-white/60">
+                Aucune vente enregistrée sur cette période.
+              </p>
+            </div>
           ) : (
             <div className="mt-4 space-y-4">
               {computed.ranking.map((entry, idx) => {
@@ -265,23 +266,22 @@ export function StatsView({ data, onBack }: StatsViewProps) {
                 return (
                   <div
                     key={entry.name}
-                    className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-100 dark:border-slate-800 pb-4 last:border-b-0 last:pb-0 print-break-inside-avoid"
+                    className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-white/12 pb-4 last:border-b-0 last:pb-0 print-break-inside-avoid"
                   >
                     <div className="flex items-center gap-3 min-w-0">
-                      <span className="font-mono text-xl font-bold text-amber-600 dark:text-amber-400 w-9 shrink-0">
+                      <span className="font-mono text-lg font-bold text-sky-300 w-9 shrink-0">
                         #{idx + 1}
                       </span>
                       <div className="min-w-0">
-                        <div className="font-display text-2xl font-bold text-slate-900 dark:text-white truncate">
+                        <div className="text-lg font-semibold text-white truncate">
                           {entry.name}
                         </div>
-                        <div className="text-sm text-slate-500 dark:text-slate-400 font-mono">
+                        <div className="text-xs text-white/60 font-mono">
                           {entry.qty} vendu(s) · {formatMoneyDH(entry.revenue)}
                         </div>
                       </div>
                     </div>
 
-                    {/* Individual Mini SVG Chart */}
                     <svg
                       viewBox={`0 0 ${entry.points.length * 10} 36`}
                       className="h-10 w-full sm:w-52 shrink-0"
@@ -297,7 +297,7 @@ export function StatsView({ data, onBack }: StatsViewProps) {
                             width="7"
                             height={bh}
                             rx="2"
-                            fill={v > 0 ? '#059669' : '#cbd5e1'}
+                            fill={v > 0 ? '#38BDF8' : 'rgba(255,255,255,0.14)'}
                           />
                         );
                       })}

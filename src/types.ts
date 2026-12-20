@@ -4,6 +4,7 @@ export type AppRoute =
   | 'commandes'
   | 'stock'
   | 'ouvriers'
+  | 'pointage'
   | 'clients'
   | 'stats'
   | 'archive';
@@ -39,6 +40,7 @@ export interface WorkerPayment {
 export interface Worker {
   id: string;
   name: string;
+  photo?: string; // compressed circular photo data URL
   infos: InfoField[];
   attendance: Record<string, AttendanceCode>; // keyed by YYYY-MM-DD
   avance: number; // manual avance / already given

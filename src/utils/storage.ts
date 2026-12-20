@@ -9,7 +9,7 @@ export function createInitialData(): AppData {
   const startDate = tomorrow <= MAX_DATE_ISO ? tomorrow : MAX_DATE_ISO;
   return {
     settings: {
-      theme: 'light',
+      theme: 'dark',
       muted: false,
       profilePhoto: '',
       activeDate: startDate,
